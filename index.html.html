@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abingdon GCSE Revision Tracker & Christmas Timetable</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .btn-red-active { background-color: #ef4444 !important; color: white !important; border-color: #dc2626 !important; }
+        .btn-amber-active { background-color: #f59e0b !important; color: white !important; border-color: #d97706 !important; }
+        .btn-green-active { background-color: #10b981 !important; color: white !important; border-color: #059669 !important; }
+        .accordion-content { transition: max-height 0.2s ease-out; }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen pb-16 font-sans transition-colors duration-200">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+            <span id="toastIcon">✅</span>
+            <span id="toastMessage">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal (Replaces confirm) -->
+    <div id="confirmModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 rounded-xl text-xl">⚠️</div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white" id="confirmTitle">Confirm Action</h3>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300" id="confirmDesc">Are you sure you want to proceed?</p>
+            <div class="flex gap-3 pt-2 justify-end">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+                <button id="confirmActionBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md text-white border-b border-white/10 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+            <!-- Brand & Crest Badge -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 via-rose-700 to-indigo-900 border border-rose-400/30 shadow-lg shadow-rose-950/40 shrink-0">
+                        <span class="font-extrabold text-base tracking-wider text-white">AS</span>
+                        <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-950" title="Christmas Revision Active"></span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-rose-200 bg-clip-text text-transparent">
+                                Abingdon GCSE Revision Hub
+                            </h1>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                Xmas 2026
+                            </span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-400 font-medium">
+                            9-Subject Granular Spec &amp; Holiday Timetable
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Segmented Tab Switcher & Utility Controls -->
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+                <!-- Primary Navigation Pills -->
+                <nav aria-label="Primary views" class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shadow-inner">
+                    <button onclick="switchTab('schedule')" id="tabBtnSchedule" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition-all flex items-center gap-1.5">
+                        <span>🎄</span>
+                        <span>Timetable</span>
+                    </button>
+                    <button onclick="switchTab('tracker')" id="tabBtnTracker" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
+                        <span>📋</span>
+                        <span>Spec Tracker</span>
+                    </button>
+                    <button onclick="switchTab('analytics')" id="tabBtnAnalytics" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
+                        <span>📈</span>
+                        <span>Analytics</span>
+                    </button>
+                </nav>
+
+                <!-- Divider on Desktop -->
+                <div class="hidden sm:block h-6 w-px bg-slate-800"></div>
+
+                <!-- Compact Utility Toolbar -->
+                <div class="flex items-center gap-1.5 text-xs">
+                    <button type="button" onclick="copyFullAppCode()" id="copyAppCodeBtn" title="Copy Complete HTML Code to Clipboard" class="bg-indigo-600/90 hover:bg-indigo-500 text-white px-2.5 py-1.5 rounded-xl border border-indigo-400/30 font-semibold flex items-center gap-1.5 shadow transition">
+                        <span id="copyAppCodeIcon">📋</span>
+                        <span id="copyAppCodeText">Copy Code</span>
+                    </button>
+
+                    <button onclick="toggleDarkMode()" id="darkModeBtn" title="Toggle Light/Dark Theme" class="bg-slate-900 hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-800 text-amber-300 font-semibold flex items-center gap-1.5 transition">
+                        <span id="darkIcon">🌙</span>
+                        <span id="darkText" class="hidden sm:inline">Dark</span>
+                    </button>
+
+                    <!-- Data Menu Dropdown -->
+                    <div class="relative" id="dataMenuWrapper">
+                        <button type="button" onclick="toggleHeaderDataMenu()" class="bg-slate-900 hover:bg-slate-800 text-slate-200 px-3 py-1.5 rounded-xl border border-slate-800 font-semibold flex items-center gap-1.5 transition">
+                            <span>⚙️</span>
+                            <span>Data</span>
+                            <span class="text-[10px] text-slate-400">▾</span>
+                        </button>
+                        <div id="headerDataMenu" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl py-1.5 z-50 text-xs">
+                            <button onclick="copyFullAppCode(); closeHeaderDataMenu();" class="w-full text-left px-3.5 py-2 text-indigo-300 hover:bg-slate-800 flex items-center gap-2 font-medium transition">
+                                <span>📋</span> Copy Full HTML Code
+                            </button>
+                            <button onclick="exportData(); closeHeaderDataMenu();" class="w-full text-left px-3.5 py-2 text-slate-200 hover:bg-slate-800 flex items-center gap-2 font-medium transition">
+                                <span>💾</span> Export JSON Backup
+                            </button>
+                            <label class="w-full text-left px-3.5 py-2 text-slate-200 hover:bg-slate-800 flex items-center gap-2 font-medium cursor-pointer transition">
+                                <span>📂</span> Import JSON Backup
+                                <input type="file" id="importFile" onchange="importData(event); closeHeaderDataMenu();" class="hidden" accept=".json">
+                            </label>
+                            <div class="my-1 border-t border-slate-800"></div>
+                            <button onclick="promptResetData(); closeHeaderDataMenu();" class="w-full text-left px-3.5 py-2 text-rose-400 hover:bg-rose-950/60 flex items-center gap-2 font-semibold transition">
+                                <span>🗑️</span> Reset All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+        <!-- ==================== TAB 1: CHRISTMAS HOLIDAY SCHEDULE ==================== -->
+        <div id="viewSchedule" class="space-y-6">
+            <!-- Schedule Overview & KPI Banner -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Christmas Holidays Revision Schedule</h2>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Dec 18, 2026 – Jan 4, 2027</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">Lent Term Starts Tue, Jan 5, 2027</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            <strong>Daily Format:</strong> 6 × 1-Hour Core Chunks + 45m Lunch Break (12:30–13:15) + 1 × 1-Hour Editable Flex Slot • 
+                            <strong>Blocked Out:</strong> Dec 25 &amp; Jan 1 • 
+                            <strong>Week 3:</strong> 1 Full Past Paper for all 8 non-French subjects.
+                        </p>
+                    </div>
+
+                    <!-- Schedule Completion KPIs -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-right">
+                            <div class="text-[11px] uppercase font-bold text-emerald-700 dark:text-emerald-400">Core Chunks Done</div>
+                            <div class="text-base font-extrabold text-emerald-900 dark:text-emerald-200" id="schedCoreStat">0 / 108 hrs</div>
+                        </div>
+                        <div class="px-3.5 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 text-right">
+                            <div class="text-[11px] uppercase font-bold text-purple-700 dark:text-purple-400">Flex Hours Done</div>
+                            <div class="text-base font-extrabold text-purple-900 dark:text-purple-200" id="schedFlexStat">0 / 18 hrs</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Priority Weighting & Subject Filter Pills -->
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-center gap-1.5 flex-wrap text-xs">
+                        <span class="font-semibold text-slate-500 dark:text-slate-400 mr-1">Priority Order:</span>
+                        <span class="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 font-bold">1. Maths</span>
+                        <span class="px-2 py-0.5 rounded bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300 font-bold">2. CS</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">3. Biology</span>
+                        <span class="px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 font-bold">4. English</span>
+                        <span class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 font-bold">5. Physics</span>
+                        <span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 font-bold">6. Latin</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-bold">7. Geography</span>
+                        <span class="px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-bold">8. Chemistry</span>
+                        <span class="px-2 py-0.5 rounded bg-pink-100 dark:bg-pink-950 text-pink-800 dark:text-pink-300 font-bold">9. French</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label for="schedSubjectFilter" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Highlight Subject:</label>
+                        <select id="schedSubjectFilter" onchange="renderSchedule()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="ALL">Show All Subjects</option>
+                            <option value="Maths">1. Maths</option>
+                            <option value="Computer Science">2. Computer Science</option>
+                            <option value="Biology">3. Biology</option>
+                            <option value="English">4. English</option>
+                            <option value="Physics">5. Physics</option>
+                            <option value="Latin">6. Latin (General)</option>
+                            <option value="Geography">7. Geography</option>
+                            <option value="Chemistry">8. Chemistry</option>
+                            <option value="French">9. French (General)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Week 3 Past Paper Scope Banner (All 8 non-French subjects) -->
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-slate-700 dark:text-slate-200">📝 Week 3 Past Paper Scope (1 per subject, excl. French):</span>
+                        <span class="px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 font-semibold">Maths (Dec 28)</span>
+                        <span class="px-2 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-200 font-semibold">CS (Dec 29)</span>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 font-semibold">Biology (Dec 30)</span>
+                        <span class="px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-200 font-semibold">English (Dec 31)</span>
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-200 font-semibold">Physics (Jan 2)</span>
+                        <span class="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200 font-semibold">Latin (Jan 2)</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 font-semibold">Geography (Jan 3)</span>
+                        <span class="px-2 py-0.5 rounded-md bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-200 font-semibold">Chemistry (Jan 3)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3-Week Container -->
+            <div id="scheduleWeeksContainer" class="space-y-8"></div>
+        </div>
+
+        <!-- ==================== TAB 2: GRANULAR SPEC TRACKER ==================== -->
+        <div id="viewTracker" class="hidden space-y-6">
+            <!-- Progress Overview Dashboard -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Overall Granular Spec Mastery</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400" id="overall-stats-text">0 / 0 spec items mastered</p>
+                    </div>
+                    <div class="flex gap-3 text-xs font-semibold flex-wrap">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 text-emerald-800 border border-emerald-300 dark:border-emerald-800" id="stat-green">Green: 0 (0%)</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 dark:text-amber-300 text-amber-800 border border-amber-300 dark:border-amber-800" id="stat-amber">Amber: 0 (0%)</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 dark:text-rose-300 text-rose-800 border border-rose-300 dark:border-rose-800" id="stat-red">Red: 0 (0%)</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 dark:text-slate-300 text-slate-700 border border-slate-300 dark:border-slate-700" id="stat-unrated">Unrated: 0 (100%)</span>
+                    </div>
+                </div>
+                <div class="w-full h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex shadow-inner">
+                    <div id="bar-green" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                    <div id="bar-amber" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+                    <div id="bar-red" class="bg-rose-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Controls -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-4 transition-colors">
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="w-full md:w-1/3">
+                        <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search codes, practicals, formulas, poems or notes..." class="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="w-full md:w-1/4">
+                        <select id="subjectFilter" onchange="applyFilters()" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                            <option value="ALL">All 9 Subjects</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 w-full md:w-auto justify-start md:justify-end flex-wrap text-xs">
+                        <span class="text-slate-500 dark:text-slate-400 font-medium mr-1">Sets:</span>
+                        <button onclick="applyPresetSet(['RED', 'AMBER'])" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 font-medium">🔴 Needs Attention</button>
+                        <button onclick="applyPresetSet(['RED', 'STARRED'])" class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 font-medium">⭐ Starred &amp; Red</button>
+                        <button onclick="applyPresetSet(['RED', 'AMBER', 'NONE'])" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 font-medium">⏳ Unmastered</button>
+                        <button onclick="clearAllFilters()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 font-medium">Clear</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-1.5 flex-wrap text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-slate-500 dark:text-slate-400 font-medium mr-1">Custom Toggles:</span>
+                        <button onclick="toggleMultiFilter('GREEN')" id="filter-GREEN" class="px-2.5 py-1 rounded-lg font-medium border bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700">Green</button>
+                        <button onclick="toggleMultiFilter('AMBER')" id="filter-AMBER" class="px-2.5 py-1 rounded-lg font-medium border bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700">Amber</button>
+                        <button onclick="toggleMultiFilter('RED')" id="filter-RED" class="px-2.5 py-1 rounded-lg font-medium border bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700">Red</button>
+                        <button onclick="toggleMultiFilter('NONE')" id="filter-NONE" class="px-2.5 py-1 rounded-lg font-medium border bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700">Unrated</button>
+                        <button onclick="toggleMultiFilter('STARRED')" id="filter-STARRED" class="px-2.5 py-1 rounded-lg font-medium border bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700">★ Starred</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleAllAccordions(true)" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Expand All</button>
+                        <span>•</span>
+                        <button onclick="toggleAllAccordions(false)" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Collapse All</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects Container -->
+            <div id="subjectsContainer" class="space-y-6"></div>
+        </div>
+
+        <!-- ==================== TAB 3: ANALYTICS / PROGRESS OVER TIME ==================== -->
+        <div id="viewAnalytics" class="hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Cumulative Progress Over Time</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Track historical revision progress by subject and custom date ranges.</p>
+                    </div>
+                    <button onclick="recordSnapshot()" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-500 shadow transition">
+                        📸 Record Today's Snapshot
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row items-end gap-4 text-xs font-semibold">
+                    <div class="flex flex-col gap-1 w-full md:w-1/3">
+                        <label class="text-slate-500 dark:text-slate-400">Filter by Subject:</label>
+                        <select id="analyticsSubjectFilter" onchange="renderAnalytics()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+                            <option value="ALL">All Subjects Combined</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-1 w-full md:w-auto">
+                        <label class="text-slate-500 dark:text-slate-400">From Date:</label>
+                        <input type="date" id="analyticsStartDate" onchange="renderAnalytics()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+                    </div>
+                    <div class="flex flex-col gap-1 w-full md:w-auto">
+                        <label class="text-slate-500 dark:text-slate-400">To Date:</label>
+                        <input type="date" id="analyticsEndDate" onchange="renderAnalytics()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="clearAnalyticsFilters()" class="px-3 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-300 transition">Clear Filters</button>
+                    </div>
+                </div>
+
+                <div id="subjectSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="analyticsContent" class="space-y-4"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript Data and Application Logic -->
+    <script>
+        // ==================== 1. GRANULAR REVISION DATABASE (9 SUBJECTS) ====================
+        const SPEC_DATA = [
+            {
+                id: "math",
+                name: "Mathematics",
+                priority: 1,
+                examBoard: "iGCSE & Additional Maths (OCR)",
+                allowedScope: "Full iGCSE content + Additional Maths content",
+                topics: [
+                    {
+                        id: "MATH-IG-1",
+                        section: "iGCSE Core & Higher",
+                        title: "Number & Proportionality",
+                        subtopics: [
+                            { code: "NUM-1", name: "Direct (y = kx) & Inverse (y = k/x) Proportion", details: "Setting up algebraic proportional relationships y = kx and y = k/x, calculating constant k, evaluating values." },
+                            { code: "NUM-2a", name: "Fractional & Negative Indices", details: "Applying laws of fractional and negative indices." },
+                            { code: "NUM-2b", name: "Compound Measures & Conversions", details: "Speed, density = mass/volume, pressure = force/area." }
+                        ]
+                    },
+                    {
+                        id: "MATH-IG-2",
+                        section: "iGCSE Core & Higher",
+                        title: "Algebra, Functions & Proof",
+                        subtopics: [
+                            { code: "ALG-1", name: "Function Notation, Composite f(g(x)) & Inverse f^-1(x)", details: "Function notation f(x), evaluating composite functions f(g(x)), finding inverse function f^-1(x)." },
+                            { code: "ALG-2a", name: "Quadratic Simultaneous Equations", details: "Solving simultaneous linear and quadratic equations by substitution." },
+                            { code: "ALG-2b", name: "Formal Algebraic Proof", details: "Proofs involving odd/even numbers, consecutive integers, and algebraic identities." }
+                        ]
+                    },
+                    {
+                        id: "MATH-IG-3",
+                        section: "iGCSE Core & Higher",
+                        title: "Graphs & Coordinate Geometry",
+                        subtopics: [
+                            { code: "GRA-1a", name: "Straight Line Graphs & Parallel/Perpendicular Gradients", details: "y = mx + c, gradient, parallel lines (m1 = m2), perpendicular lines (m1 * m2 = -1)." },
+                            { code: "GRA-1b", name: "Distance-Time & Velocity-Time Travel Graphs", details: "Interpreting gradients, areas, and motion on travel graphs." },
+                            { code: "GRA-2", name: "Quadratic, Cubic & Reciprocal Graphs (y = a/x)", details: "Plotting and interpreting quadratic, cubic, and reciprocal graphs (y = a/x)." }
+                        ]
+                    },
+                    {
+                        id: "MATH-IG-4",
+                        section: "iGCSE Core & Higher",
+                        title: "Geometry, Surds & Statistics",
+                        subtopics: [
+                            { code: "GEO-1", name: "Angle Rules, Polygons ((n-2)*180 & 360/n) & Constructions", details: "Angle properties of straight lines, triangles, parallel lines; Interior angles (n-2)*180 and exterior angles (360/n) of regular polygons; Compass constructions." },
+                            { code: "DAT-1a", name: "Averages, Quartiles, IQR & Cumulative Frequency", details: "Mean, median, mode from frequency tables; quartiles, IQR, cumulative frequency curves." },
+                            { code: "DAT-1b", name: "Probability, Sample Spaces, Tree & Venn Diagrams", details: "Calculating probabilities and structuring outcomes." }
+                        ]
+                    },
+                    {
+                        id: "MATH-ADD-1",
+                        section: "Additional Maths (OCR)",
+                        title: "Surds & Trigonometry",
+                        subtopics: [
+                            { code: "ADD-SURD", name: "Advanced Surds & Rationalising Denominators (a + b√c)", details: "Simplifying complex surds, expanding brackets with surds, rationalising binomial denominators (a + b√c)." },
+                            { code: "ADD-TRIG-1", name: "Sine Rule, Cosine Rule & Triangle Area (1/2 ab sin C)", details: "Applying non-right-angled triangle rules and area formula." },
+                            { code: "ADD-TRIG-2", name: "Trig Equations & Identities (sin^2 x + cos^2 x = 1, tan x)", details: "Solving trigonometric equations in given domains and using identities." }
+                        ]
+                    },
+                    {
+                        id: "MATH-ADD-2",
+                        section: "Additional Maths (OCR)",
+                        title: "Polynomials & Combinatorics",
+                        subtopics: [
+                            { code: "ADD-POLY", name: "Polynomial Arithmetic, Long Division & Factor Theorem (f(a)=0)", details: "Polynomial addition, subtraction, multiplication, algebraic long division; Using Factor Theorem f(a) = 0 to factorise cubics completely." },
+                            { code: "ADD-COMB-1", name: "Permutations (nPr), Combinations (nCr) & Binomial Expansion", details: "Binomial theorem expansion (a + b)^n and counting principles." },
+                            { code: "ADD-COMB-2", name: "Binomial Distribution Formula", details: "Applying P(X=r) = (n Cr) p^r (1-p)^(n-r)." }
+                        ]
+                    },
+                    {
+                        id: "MATH-ADD-3",
+                        section: "Additional Maths (OCR)",
+                        title: "Coordinate Geometry & Calculus",
+                        subtopics: [
+                            { code: "ADD-COORD-1", name: "Coordinate Geometry of Lines", details: "Distance between two points, midpoint, gradient, perpendicular gradients, line equations." },
+                            { code: "ADD-COORD-2", name: "Equation of a Circle", details: "Applying (x - a)^2 + (y - b)^2 = r^2." },
+                            { code: "ADD-CALC-1", name: "Differentiation Rule (dy/dx = n x^(n-1))", details: "Differentiating polynomial functions." },
+                            { code: "ADD-CALC-2", name: "Stationary/Turning Points & Nature (Max/Min)", details: "Finding turning points and determining whether they are maxima or minima." },
+                            { code: "ADD-CALC-3", name: "Equations of Tangents and Normals", details: "Finding tangent and normal equations to curves." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "cs",
+                name: "Computer Science",
+                priority: 2,
+                examBoard: "AQA (8525)",
+                allowedScope: "Topics 3.1 to 3.7 (Excludes 3.8 Ethical, legal and environmental impacts)",
+                topics: [
+                    {
+                        id: "CS-3.1",
+                        section: "3.1 Fundamentals of Algorithms",
+                        title: "Algorithm Design & Efficiency",
+                        subtopics: [
+                            { code: "3.1.1a", name: "Pseudocode, Flowcharts & High-Level Code", details: "Understanding and writing algorithms using pseudocode, flowcharts, and high-level programming language code." },
+                            { code: "3.1.1b", name: "Trace Tables", details: "Interpreting and completing trace tables to track variables and algorithm execution." },
+                            { code: "3.1.2a", name: "Linear Search vs Binary Search", details: "Mechanics, pre-sorted requirement for binary search, and performance comparison." },
+                            { code: "3.1.2b", name: "Bubble Sort vs Merge Sort", details: "Algorithm mechanics, step-by-step execution, and efficiency comparison." }
+                        ]
+                    },
+                    {
+                        id: "CS-3.2",
+                        section: "3.2 Programming",
+                        title: "Programming Constructs & Syntax",
+                        subtopics: [
+                            { code: "3.2.1-3.2.2", name: "Data Types & Operators", details: "Integer, real/float, boolean, character, string; arithmetic, relational, and boolean AND/OR/NOT operations." },
+                            { code: "3.2.3-3.2.4", name: "Sequence, Selection & Iteration", details: "Sequence, selection (IF-ELSE, SWITCH), and iteration (count-controlled FOR, condition-controlled WHILE/REPEAT)." },
+                            { code: "3.2.5-3.2.6", name: "1D and 2D Arrays", details: "Indexing and iterating through 1D and 2D arrays." },
+                            { code: "3.2.7-3.2.9", name: "Subroutines & Scope", details: "Functions vs procedures, passing parameters, local vs global variable scope, and return values." },
+                            { code: "3.2.10", name: "String Handling Operations", details: "Length, substring, concatenation, character position, and type/character conversions." }
+                        ]
+                    },
+                    {
+                        id: "CS-3.3",
+                        section: "3.3 Data Representation",
+                        title: "Binary, Character, Image & Sound Encoding",
+                        subtopics: [
+                            { code: "3.3.1", name: "Binary, Denary & Hexadecimal Conversions", details: "Converting accurately between binary, denary, and hexadecimal representations." },
+                            { code: "3.3.2", name: "8-Bit Binary Addition & Logical Shifts", details: "8-bit binary addition with overflow detection; left shift (multiply) and right shift (divide)." },
+                            { code: "3.3.3", name: "Character Sets (ASCII & Unicode)", details: "ASCII (7-bit/8-bit) vs Unicode (16-bit) character encoding." },
+                            { code: "3.3.4", name: "Bitmap Images & File Size", details: "Pixels, colour depth, resolution; file size = width * height * colour depth." },
+                            { code: "3.3.5", name: "Sound Sampling & File Size", details: "Sample rate, bit depth, duration; file size = sample rate * duration * bit depth." },
+                            { code: "3.3.6", name: "Data Compression (Lossy vs Lossless)", details: "Principles, trade-offs, and use cases of lossy and lossless compression." }
+                        ]
+                    },
+                    {
+                        id: "CS-3.4",
+                        section: "3.4 Computer Systems",
+                        title: "Hardware, CPU & Logic Gates",
+                        subtopics: [
+                            { code: "3.4.1", name: "System Software vs Application Software", details: "Operating system and utility programs vs application software." },
+                            { code: "3.4.2a", name: "Von Neumann Architecture & CPU Components", details: "ALU, CU, registers (PC, MAR, MDR, Accumulator), and cache." },
+                            { code: "3.4.2b", name: "Fetch-Decode-Execute Cycle & CPU Performance", details: "FDE cycle stages; effects of clock speed, number of cores, and cache size." },
+                            { code: "3.4.3-3.4.4", name: "RAM, ROM & Primary vs Secondary Storage", details: "Volatile/non-volatile memory; magnetic, optical, and solid state storage (speed, cost, capacity, durability, portability)." },
+                            { code: "3.4.5", name: "Boolean Logic Gates, Truth Tables & Circuits", details: "AND, OR, NOT, XOR gates, truth tables, and constructing logic circuits." }
+                        ]
+                    },
+                    {
+                        id: "CS-3.5",
+                        section: "3.5 Computer Networks",
+                        title: "Topologies, Protocols & Layers",
+                        subtopics: [
+                            { code: "3.5.1", name: "LAN vs WAN", details: "Local Area Networks vs Wide Area Networks." },
+                            { code: "3.5.2", name: "Star vs Bus Network Topologies", details: "Advantages and disadvantages of star and bus topologies." },
+                            { code: "3.5.3", name: "Network Hardware & Transmission Media", details: "Routers, switches, NIC; copper, fibre optic, and wireless media." },
+                            { code: "3.5.4", name: "Network Protocols & 4-Layer TCP/IP Model", details: "TCP/IP, HTTP, HTTPS, FTP, POP, IMAP, SMTP; Application, Transport, Internet, Link layers." },
+                            { code: "3.5.5", name: "Wireless Encryption (WEP / WPA)", details: "Securing wireless network transmissions." }
+                        ]
+                    },
+                    {
+                        id: "CS-3.6",
+                        section: "3.6 Cyber Security",
+                        title: "Threats & Defensive Measures",
+                        subtopics: [
+                            { code: "3.6.1a", name: "Malware Threats", details: "Viruses, worms, trojans, ransomware, spyware." },
+                            { code: "3.6.1b", name: "Social Engineering & Technical Attacks", details: "Phishing, shoulder surfing, brute force attacks, Denial of Service (DoS), SQL injection." },
+                            { code: "3.6.2", name: "Cyber Security Detection & Prevention", details: "Penetration testing; Anti-malware software; Firewalls; User access levels; Passwords; Encryption; Physical security; Input sanitisation." }
+                        ]
+                    },
+                    {
+                        id: "CS-3.7",
+                        section: "3.7 Relational Databases & SQL",
+                        title: "Database Design & Querying",
+                        subtopics: [
+                            { code: "3.7.1", name: "Relational Database Concepts & ERDs", details: "Database structures (tables, fields, records, attributes); Primary keys, foreign keys; Entity-Relationship Diagrams (1:1, 1:M, M:N relationships)." },
+                            { code: "3.7.2", name: "SQL Query Commands", details: "Writing SQL statements using SELECT, FROM, WHERE, ORDER BY (ASC/DESC), AND/OR, wildcards (%), and basic table JOINs." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "bio",
+                name: "Biology",
+                priority: 3,
+                examBoard: "Pearson Edexcel International GCSE (4BI1)",
+                allowedScope: "Topics 1.1 to 3.39 (Excludes topics 3.40+ and Sections 4 & 5)",
+                topics: [
+                    {
+                        id: "BIO-1.1",
+                        section: "1. Nature & Variety of Living Organisms",
+                        title: "Characteristics & Classification of Organisms",
+                        subtopics: [
+                            { code: "1.1", name: "Eight Characteristics of Living Organisms", details: "Nutrition, respiration, excretion of waste, response to surroundings, movement, control of internal conditions (homeostasis), reproduction, growth and development." },
+                            { code: "1.2a", name: "Plants (Eukaryotic)", details: "Multicellular, chloroplasts, cellulose cell walls, starch/sucrose storage." },
+                            { code: "1.2b", name: "Animals (Eukaryotic)", details: "Multicellular, no cell walls, nervous coordination, glycogen storage." },
+                            { code: "1.2c", name: "Fungi (Eukaryotic)", details: "Chitin cell walls, hyphae/mycelium, saprotrophic nutrition; examples: yeast & Mucor." },
+                            { code: "1.2d", name: "Protoctists (Eukaryotic)", details: "Microscopic single-celled; examples: Amoeba, Chlorella, pathogenic Plasmodium." },
+                            { code: "1.3", name: "Prokaryotic Organisms (Bacteria)", details: "Bacteria features (microscopic single-celled, cell wall, cell membrane, cytoplasm, plasmids, circular DNA chromosome, lack nucleus); Examples: Lactobacillus bulgaricus, Pneumococcus." },
+                            { code: "1.4a", name: "Pathogens Overview", details: "Pathogen definition (fungi, bacteria, protoctists, viruses)." },
+                            { code: "1.4b", name: "Viruses & Examples", details: "Non-living, parasitic, protein coat, DNA or RNA; examples: TMV, Influenza, HIV." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.1",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Levels of Organisation & Cell Structure",
+                        subtopics: [
+                            { code: "2.1", name: "Levels of Organisation", details: "Organelles, cells, tissues, organs, systems." },
+                            { code: "2.2-2.3", name: "Cell Organelles & Functions", details: "Structure and functions of nucleus, cytoplasm, cell membrane, cell wall, mitochondria, chloroplasts, ribosomes, vacuole." },
+                            { code: "2.4", name: "Plant vs Animal Cell Differences", details: "Key structural comparisons between plant and animal cells." },
+                            { code: "2.5B", name: "Cell Differentiation", details: "Importance of cell differentiation in specialized cells." },
+                            { code: "2.6B", name: "Stem Cells in Medicine", details: "Advantages and disadvantages of stem cells in medicine." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.2",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Biological Molecules & Enzymes",
+                        subtopics: [
+                            { code: "2.7", name: "Chemical Composition of Biological Molecules", details: "Elements in carbs (C,H,O), proteins (C,H,O,N,S), lipids (C,H,O)." },
+                            { code: "2.8", name: "Polymers & Monomer Building Blocks", details: "Large molecules made from smaller units: starch/glycogen from simple sugars, proteins from amino acids, lipids from fatty acids and glycerol." },
+                            { code: "2.9a", name: "Practical: Benedict's Test for Glucose", details: "Testing for reducing sugars / glucose." },
+                            { code: "2.9b", name: "Practical: Iodine Test for Starch", details: "Testing for starch." },
+                            { code: "2.9c", name: "Practical: Biuret Test for Protein", details: "Testing for protein." },
+                            { code: "2.9d", name: "Practical: Ethanol Emulsion Test for Lipids", details: "Testing for lipids." },
+                            { code: "2.10", name: "Enzyme Function & Active Site", details: "Role as biological catalysts and active site concept." },
+                            { code: "2.11-2.12", name: "Temperature Effects & Practical 2.12", details: "Effects of temperature on rate of reaction and denaturation; Practical 2.12." },
+                            { code: "2.13-2.14B", name: "pH Effects & Practical 2.14B", details: "Effects of pH on rate of reaction and denaturation; Practical 2.14B." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.3",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Movement of Substances into and out of Cells",
+                        subtopics: [
+                            { code: "2.15a", name: "Diffusion", details: "Net movement of particles down a concentration gradient." },
+                            { code: "2.15b", name: "Osmosis", details: "Water movement across a selectively permeable membrane." },
+                            { code: "2.15c", name: "Active Transport", details: "Movement against a concentration gradient using energy from ATP." },
+                            { code: "2.16", name: "Factors Affecting Transport Rates", details: "Surface area to volume ratio, distance, temperature, concentration gradient." },
+                            { code: "2.17", name: "Practical: Diffusion & Osmosis Systems", details: "Investigating diffusion and osmosis using agar blocks or potato cylinders." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.4",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Nutrition in Flowering Plants & Humans",
+                        subtopics: [
+                            { code: "2.18-2.19", name: "Photosynthesis Equation & Energy Conversion", details: "Photosynthesis equation (6CO2 + 6H2O -> C6H12O6 + 6O2) and light energy conversion." },
+                            { code: "2.20", name: "Limiting Factors of Photosynthesis", details: "Effects of CO2 concentration, light intensity, and temperature." },
+                            { code: "2.21", name: "Leaf Structure Adaptations", details: "Waxy cuticle, upper epidermis, palisade mesophyll, spongy mesophyll, stomata, guard cells." },
+                            { code: "2.22", name: "Plant Mineral Ions", details: "Mg2+ for chlorophyll and NO3- for amino acids." },
+                            { code: "2.23", name: "Practical: Photosynthesis Investigations", details: "Oxygen evolution, starch testing, and light/CO2/chlorophyll requirements." },
+                            { code: "2.24-2.25", name: "Balanced Diet & Energy Needs", details: "Balanced diet components (carbs, proteins, lipids, vitamins A/C/D, calcium, iron, water, dietary fibre); energy needs by age, activity, pregnancy." },
+                            { code: "2.26-2.29", name: "Alimentary Canal & Peristalsis", details: "Mouth, oesophagus, stomach, duodenum, ileum, colon, rectum, pancreas; peristalsis." },
+                            { code: "2.30-2.31", name: "Digestive Enzymes & Bile", details: "Amylase/maltase, proteases, lipases; bile production in liver, storage in gall bladder, neutralising stomach acid and emulsifying fats." },
+                            { code: "2.32", name: "Small Intestine Villus Adaptations", details: "Villus structure adapted for absorption." },
+                            { code: "2.33B", name: "Practical: Food Calorimetry", details: "Investigating energy content in food samples." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.5",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Respiration",
+                        subtopics: [
+                            { code: "2.34-2.35", name: "ATP & Aerobic Respiration", details: "ATP production as cell energy currency; aerobic respiration equation (C6H12O6 + 6O2 -> 6CO2 + 6H2O)." },
+                            { code: "2.36-2.38", name: "Anaerobic Respiration Equations", details: "Animals (glucose -> lactic acid) and plants/yeast (glucose -> ethanol + CO2)." },
+                            { code: "2.39", name: "Practical: CO2 & Heat in Respiration", details: "Investigating CO2 production (hydrogencarbonate indicator/limewater) and heat evolution from respiring seeds/organisms." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.6",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Gas Exchange",
+                        subtopics: [
+                            { code: "2.40B-2.44B", name: "Gas Exchange in Plants & Stomata", details: "Role of diffusion, stomata opening/closing, gas exchange in respiration vs photosynthesis during day and night." },
+                            { code: "2.45B", name: "Practical: Light Effect on Leaf Gas Exchange", details: "Using hydrogencarbonate indicator to investigate light effect on leaf gas exchange." },
+                            { code: "2.46-2.47", name: "Thorax Structure & Ventilation Mechanics", details: "Ribs, intercostal muscles, diaphragm, trachea, bronchi, bronchioles, alveoli, pleural membranes; inhalation/exhalation." },
+                            { code: "2.48", name: "Alveoli Adaptations for Diffusion", details: "Structural features enabling efficient gas exchange." },
+                            { code: "2.49", name: "Biological Consequences of Smoking", details: "Emphysema, bronchitis, CHD, carbon monoxide, tar." },
+                            { code: "2.50", name: "Practical: Breathing Rate & Exercise", details: "Investigating effects of exercise on breathing rate." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.7",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Transport in Plants & Humans",
+                        subtopics: [
+                            { code: "2.51-2.54", name: "Xylem, Phloem & Root Hair Absorption", details: "Unicellular diffusion vs multicellular transport; phloem (sucrose & amino acids translocation); xylem (water & mineral ions); root hair cell absorption (2.55B)." },
+                            { code: "2.56B-2.57B", name: "Transpiration Stream & Rate Factors", details: "Transpiration stream (2.56B); effects of humidity, wind speed, temp, light intensity (2.57B)." },
+                            { code: "2.58B", name: "Practical: Potometer Transpiration Rate", details: "Measuring transpiration rate using a potometer." },
+                            { code: "2.59-2.61", name: "Blood Components & Red Blood Cells", details: "Plasma transport roles; RBC adaptations (biconcave, no nucleus, haemoglobin); WBCs and platelets." },
+                            { code: "2.62-2.64B", name: "Immune Response, Vaccination & Clotting", details: "Phagocytes engulfing, lymphocytes producing specific antibodies; vaccination memory cells (2.63B); platelet blood clotting mechanism (2.64B)." },
+                            { code: "2.65-2.67", name: "Heart Structure, Cardiac Cycle & CHD", details: "Heart structure & cardiac cycle, heart rate changes during exercise & adrenaline; coronary heart disease risk factors." },
+                            { code: "2.68-2.69", name: "Blood Vessels & Systemic Circulation", details: "Structure of arteries, veins, capillaries; systemic circulation vessels." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.8",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Excretion in Plants & Humans",
+                        subtopics: [
+                            { code: "2.70", name: "Excretion in Plants", details: "Metabolic waste products (CO2 from respiration, O2 from photosynthesis) lost via stomata." },
+                            { code: "2.71-2.73B", name: "Excretory Organs & Urinary System", details: "Excretory organs (lungs, kidneys, skin); urinary system structure (kidneys, ureters, bladder, urethra 2.73B)." },
+                            { code: "2.74B-2.77B", name: "Nephron Structure, Ultrafiltration & Reabsorption", details: "Bowman's capsule, glomerulus, convoluted tubules, loop of Henle, collecting duct (2.74B); ultrafiltration (2.75B); selective reabsorption of glucose at PCT (2.77B)." },
+                            { code: "2.76B, 2.78B-2.79B", name: "Osmoregulation, ADH & Urine Composition", details: "Water reabsorption & ADH role in osmoregulation (2.76B, 2.78B); urine composition (water, urea, ions 2.79B)." }
+                        ]
+                    },
+                    {
+                        id: "BIO-2.9",
+                        section: "2. Structure & Functions in Living Organisms",
+                        title: "Co-ordination & Response",
+                        subtopics: [
+                            { code: "2.80-2.82", name: "Homeostasis & Stimulus-Receptor-Effector", details: "Homeostasis concept (water content, body temp 2.81); stimulus, receptor, effector model (2.82)." },
+                            { code: "2.83-2.85", name: "Plant Tropisms & Auxin", details: "Phototropism and geotropism in roots and stems, role of auxin." },
+                            { code: "2.86-2.90", name: "Nervous System, Synapses & Reflex Arc", details: "Nervous vs hormonal systems (2.86); CNS (brain & spinal cord); electrical impulses & nerves; synapses & neurotransmitters (2.89); reflex arc (2.90)." },
+                            { code: "2.91-2.92", name: "Human Eye Structure, Accommodation & Pupil Reflex", details: "Eye structure & functions; accommodation for distance & light intensity response." },
+                            { code: "2.93", name: "Skin Thermoregulation", details: "Sweating, vasoconstriction, vasodilation." },
+                            { code: "2.94-2.95B", name: "Endocrine Hormones", details: "Adrenaline, insulin, testosterone, progesterone, oestrogen (2.94); ADH, FSH, LH (2.95B)." }
+                        ]
+                    },
+                    {
+                        id: "BIO-3.1",
+                        section: "3. Reproduction & Inheritance",
+                        title: "Reproduction",
+                        subtopics: [
+                            { code: "3.1-3.4", name: "Sexual/Asexual Reproduction, Flowers & Fertilisation", details: "Gamete fusion -> zygote -> embryo; insect vs wind pollinated flower structures; pollen tube growth & fertilisation forming seed/fruit." },
+                            { code: "3.5-3.6", name: "Practical 3.5: Seed Germination & Reserves", details: "Conditions for seed germination (water, oxygen, temp); seed food reserves utilization." },
+                            { code: "3.7", name: "Natural vs Artificial Asexual Reproduction", details: "Natural runners vs artificial cuttings." },
+                            { code: "3.8-3.10B", name: "Reproductive Systems & Menstrual Cycle Hormones", details: "Male and female reproductive systems; oestrogen, progesterone (3.9); FSH, LH (3.10B)." },
+                            { code: "3.11-3.13", name: "Placenta, Amniotic Fluid & Secondary Sexual Characteristics", details: "Role of placenta in nutrition/gas exchange; amniotic fluid protection; oestrogen & testosterone." }
+                        ]
+                    },
+                    {
+                        id: "BIO-3.2",
+                        section: "3. Reproduction & Inheritance",
+                        title: "Inheritance & Molecular Genetics",
+                        subtopics: [
+                            { code: "3.14-3.17B", name: "Genome, Chromosomes, DNA & RNA", details: "Genome and gene definitions; chromosomes in nucleus; DNA double helix & base pairing (A-T, C-G 3.16B); RNA single-stranded with Uracil (3.17B)." },
+                            { code: "3.18B", name: "Protein Synthesis (Transcription & Translation)", details: "Transcription in nucleus, translation at ribosome, mRNA, tRNA, codons, anticodons." },
+                            { code: "3.19-3.22", name: "Alleles, Genetics Terms, Codominance & Polygenic", details: "Dominant, recessive, homozygous, heterozygous, phenotype, genotype; codominance (3.21B); polygenic inheritance (3.22)." },
+                            { code: "3.23-3.25", name: "Monohybrid Crosses, Probability & Pedigrees", details: "Genetic diagrams, probability predictions (3.23, 3.25), and family pedigrees (3.24)." },
+                            { code: "3.26-3.27", name: "Sex Determination (XX / XY)", details: "Chromosomal sex determination." }
+                        ]
+                    },
+                    {
+                        id: "BIO-3.3",
+                        section: "3. Reproduction & Inheritance",
+                        title: "Cell Division, Mutations & Evolution",
+                        subtopics: [
+                            { code: "3.28-3.30", name: "Mitosis vs Meiosis & Chromosome Numbers", details: "Mitosis (2 identical diploid cells) vs meiosis (4 genetically different haploid gametes); diploid (46) vs haploid (23)." },
+                            { code: "3.31-3.33", name: "Random Fertilisation & Genetic vs Environmental Variation", details: "Sources of variation in populations." },
+                            { code: "3.34-3.37B", name: "Mutations, Protein Phenotype & Mutagens", details: "Rare, random genetic changes; DNA change altering amino acid sequence & protein phenotype (3.35B-3.36B); mutagens: ionising radiation, tobacco chemicals (3.37B)." },
+                            { code: "3.38-3.39", name: "Natural Selection & Antibiotic Resistance", details: "Darwin's theory of evolution by natural selection (3.38); antibiotic resistance in bacteria (3.39)." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "eng",
+                name: "English",
+                priority: 4,
+                examBoard: "Edexcel IGCSE English Literature & Language",
+                allowedScope: "Literature Paper 1 & Language Paper 1",
+                topics: [
+                    {
+                        id: "ENG-LIT-1",
+                        section: "Literature Paper 1 (Poetry & Prose)",
+                        title: "Comparative Poetry Anthology",
+                        subtopics: [
+                            { code: "POEM-1", name: "Anthology Poem: 'Half-caste' (Agard)", details: "Comparative poetry essay (40 mins, 30 marks). Language, structure, form, and central themes of 'Half-caste' by John Agard." },
+                            { code: "POEM-2", name: "Anthology Poem: 'Search For My Tongue' (Bhatt)", details: "Comparative poetry essay (40 mins, 30 marks). Language, structure, form, and central themes of 'Search For My Tongue' by Sujata Bhatt." },
+                            { code: "POEM-3", name: "Anthology Poem: 'Blessing' (Dharker)", details: "Comparative poetry essay (40 mins, 30 marks). Language, structure, form, and central themes of 'Blessing' by Imtiaz Dharker." },
+                            { code: "POEM-4", name: "Anthology Poem: 'Half-past Two' (Fanthorpe)", details: "Comparative poetry essay (40 mins, 30 marks). Language, structure, form, and central themes of 'Half-past Two' by U.A. Fanthorpe." },
+                            { code: "POEM-5", name: "Anthology Poem: 'Piano' (Lawrence)", details: "Comparative poetry essay (40 mins, 30 marks). Language, structure, form, and central themes of 'Piano' by D.H. Lawrence." },
+                            { code: "POEM-6", name: "Anthology Poem: 'Poem at Thirty-Nine' (Walker)", details: "Comparative poetry essay (40 mins, 30 marks). Language, structure, form, and central themes of 'Poem at Thirty-Nine' by Alice Walker." }
+                        ]
+                    },
+                    {
+                        id: "ENG-LIT-2",
+                        section: "Literature Paper 1 (Poetry & Prose)",
+                        title: "Modern Prose: Things Fall Apart",
+                        subtopics: [
+                            { code: "TFA-THEMES", name: "Things Fall Apart: Themes & Context (Closed Book)", details: "50 mins, 40 marks, CLOSED BOOK. Igbo culture, colonialism, traditional values vs change, and key quotations." },
+                            { code: "TFA-CHAR", name: "Things Fall Apart: Character Analysis & Okonkwo's Downfall", details: "50 mins, 40 marks, CLOSED BOOK. Character analysis essays, Okonkwo's arc/downfall, and supporting quotations." }
+                        ]
+                    },
+                    {
+                        id: "ENG-LANG-1",
+                        section: "Language Paper 1",
+                        title: "Section A: Non-Fiction Reading Comparison",
+                        subtopics: [
+                            { code: "LANG-Q5", name: "Question 5: Non-Fiction Reading Comparison (45 mins, 22 marks)", details: "Comparative reading analysis (45 mins, 22 marks). Comparison of an unseen non-fiction passage with a specified Part 1 Anthology non-fiction text. Focus on writer's perspective, attitude, language techniques, structural choices, and text presentation." }
+                        ]
+                    },
+                    {
+                        id: "ENG-LANG-2",
+                        section: "Language Paper 1",
+                        title: "Section B: Transactional Writing",
+                        subtopics: [
+                            { code: "LANG-LETTER", name: "Transactional Writing: Letter Format (45 mins, 45 marks)", details: "Target audience and purpose; rhetoric, tone, persuasive devices, vocabulary, structural layout, and accurate SPAG." },
+                            { code: "LANG-SPEECH", name: "Transactional Writing: Speech Format (45 mins, 45 marks)", details: "Target audience and purpose; rhetoric, tone, persuasive devices, vocabulary, structural layout, and accurate SPAG." },
+                            { code: "LANG-ARTICLE", name: "Transactional Writing: Article Format (45 mins, 45 marks)", details: "Target audience and purpose; rhetoric, tone, persuasive devices, vocabulary, structural layout, and accurate SPAG." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "phys",
+                name: "Physics",
+                priority: 5,
+                examBoard: "Pearson Edexcel International GCSE (4PH1)",
+                allowedScope: "Topics 1 to 8 Complete Specification",
+                topics: [
+                    {
+                        id: "PHYS-1",
+                        section: "1. Forces and Motion",
+                        title: "Kinematics, Dynamics & Momentum",
+                        subtopics: [
+                            { code: "1.1-1.4", name: "Units, Distance-Time Graphs, Speed & Practical 1.5", details: "Units (kg, m, m/s, m/s^2, N, N/kg); distance-time graphs; average speed = distance / time; Practical 1.5 (motion of everyday objects)." },
+                            { code: "1.6-1.10", name: "Acceleration, Velocity-Time Graphs & v^2 = u^2 + 2as", details: "Acceleration = (v-u)/t; velocity-time graphs (gradient = acceleration, area under graph = distance); v^2 = u^2 + 2as." },
+                            { code: "1.11-1.18", name: "Forces, Vectors/Scalars, F = ma, W = mg & Terminal Velocity", details: "Effects of forces; gravitational/electrostatic forces; vector vs scalar; resultant forces; friction; F = ma; W = mg; terminal velocity mechanics." },
+                            { code: "1.19-1.21", name: "Stopping Distance (Thinking + Braking)", details: "Stopping distance = thinking distance + braking distance (speed, mass, road conditions, reaction time)." },
+                            { code: "1.22-1.24", name: "Hooke's Law, Elasticity & Practical 1.22", details: "Practical 1.22 (force-extension for springs/wires); Hooke's law & elastic behavior." },
+                            { code: "1.25P-1.28P", name: "Momentum (p = mv), Collisions, F = (mv-mu)/t & Safety", details: "Momentum p = mv (Nm, kg m/s); Safety features (seatbelts, crumple zones reducing force by increasing collision time); Conservation of momentum; Force = change in momentum / time (F = (mv-mu)/t)." }
+                        ]
+                    },
+                    {
+                        id: "PHYS-2",
+                        section: "2. Electricity",
+                        title: "Mains, Circuits & Electrostatics",
+                        subtopics: [
+                            { code: "2.1-2.4", name: "Mains Safety, a.c./d.c. & Electrical Units", details: "Units (A, C, J, Ω, s, V, W); insulation, double insulation, earthing, fuses, circuit breakers; a.c. vs d.c." },
+                            { code: "2.5-2.6", name: "Electrical Power (P = IV) & Energy (E = IVt)", details: "Calculating power and electrical energy transferred." },
+                            { code: "2.7-2.13", name: "Series/Parallel Circuits, I-V Graphs, LDRs & Thermistors", details: "Current/voltage rules in series & parallel; I-V graphs for wires, resistors, filament lamps, diodes; LDRs & thermistors." },
+                            { code: "2.14-2.21", name: "Charge (Q = It), Energy (E = QV) & Ohm's Law (V = IR)", details: "Current as rate of flow of charge; flow of electrons in metals; E = QV; Ohm's law V = IR." },
+                            { code: "2.22P-2.28P", name: "Electrostatics, Friction Charging (2.23P), Dangers & Uses", details: "Conductors vs insulators; Practical 2.23P (friction charging); Positive and negative electrostatic charges by electron loss/gain; Forces of attraction/repulsion; Electrostatic phenomena; Dangers of electrostatic charges (refuelling aircraft/tankers); Uses (photocopiers, inkjet printers)." }
+                        ]
+                    },
+                    {
+                        id: "PHYS-3",
+                        section: "3. Waves",
+                        title: "Wave Properties, EM Spectrum & Light/Sound",
+                        subtopics: [
+                            { code: "3.1-3.6", name: "Wave Types, Wave Definitions, v = f*λ & f = 1/T", details: "Units (°, Hz, m, m/s, s); transverse vs longitudinal waves; amplitude, wavefront, frequency, wavelength, period T; v = f * λ; f = 1/T." },
+                            { code: "3.7-3.9", name: "Doppler Effect, Reflection & Refraction", details: "Frequency/wavelength shift relative to moving source; reflection and refraction." },
+                            { code: "3.10-3.13", name: "Electromagnetic Spectrum, Uses, Hazards & Protection", details: "EM spectrum order (Radio, Microwave, IR, Visible, UV, X-ray, Gamma); Uses of each EM wave band; Detrimental exposure effects (tissue heating, skin burns, cell damage, cancer/mutations) and protection." },
+                            { code: "3.14-3.19", name: "Reflection (i=r), Ray Diagrams, Snell's Law (n = sin i / sin r) & Practicals 3.17/3.19", details: "Law of reflection; ray diagrams; Practical 3.17; Snell's law; Practical 3.19." },
+                            { code: "3.20-3.22", name: "Total Internal Reflection & Critical Angle (sin c = 1/n)", details: "TIR in optical fibres and prisms; critical angle formula." }
+                        ]
+                    },
+                    {
+                        id: "PHYS-4",
+                        section: "4. Energy Resources & Energy Transfers",
+                        title: "Stores, Transfers, Work & Power",
+                        subtopics: [
+                            { code: "4.1-4.6", name: "Energy Stores, Transfers, Conservation, Efficiency & Sankey Diagrams", details: "Chemical, kinetic, GPE, elastic, thermal, magnetic, electrostatic, nuclear stores; efficiency = (useful / total) * 100%; Sankey diagrams." },
+                            { code: "4.7-4.10", name: "Conduction, Convection, Radiation & Practical 4.9 Insulation", details: "Thermal transfer mechanisms, reducing unwanted energy transfer, and Practical 4.9." },
+                            { code: "4.11-4.17", name: "Work Done (W = Fd), GPE = mgh, KE = 1/2 m v^2 & Power (P = W/t)", details: "Work done W = Fd; Work done = energy transferred; GPE = mgh; KE = 1/2 m v^2; Linking GPE and KE; Power as rate of energy transfer P = W/t." }
+                        ]
+                    },
+                    {
+                        id: "PHYS-5",
+                        section: "5. Solids, Liquids & Gases",
+                        title: "Density, Pressure & Gas Laws",
+                        subtopics: [
+                            { code: "5.1-5.4", name: "Density (ρ = m/V) & Practical 5.4", details: "Units (°C, K, J, kg, kg/m^3, Pa); density formula; Practical 5.4 (regular/irregular solids and liquids)." },
+                            { code: "5.5-5.7", name: "Pressure (p = F/A) & Fluid Pressure (p = h * ρ * g)", details: "Pressure in solids and liquids." },
+                            { code: "5.8P-5.11P", name: "Change of State, Specific Heat Capacity (c) & Practical 5.11P", details: "State changes, SHC formula, and Practical 5.11P." },
+                            { code: "5.12-5.15", name: "Kelvin Scale (-273 °C = 0 K), p1/T1 = p2/T2 & Boyle's Law (p1 V1 = p2 V2)", details: "Particle motion in gases and gas pressure laws." }
+                        ]
+                    },
+                    {
+                        id: "PHYS-6",
+                        section: "6. Magnetism & Electromagnetism",
+                        title: "Fields, Motors & Induction",
+                        subtopics: [
+                            { code: "6.1-6.7", name: "Magnetism, Field Lines, Induced Magnetism & Practical 6.6", details: "Attraction and repulsion; Hard vs soft magnetic materials; Magnetic field lines; Induced magnetism; Practical 6.6 (magnetic field patterns with bar magnets); Uniform magnetic field creation." },
+                            { code: "6.8-6.11", name: "Electromagnets & Magnetic Field Patterns", details: "Field patterns around straight wire, flat coil, and solenoid." },
+                            { code: "6.12-6.15P", name: "Motor Effect, Fleming's Left-Hand Rule, Electric Motor & Loudspeakers", details: "Force on current-carrying conductor in a magnetic field and applications." },
+                            { code: "6.16P-6.20P", name: "Electromagnetic Induction, Generators & Transformers (Np/Ns = Vp/Vs, IpVp = IsVs)", details: "Induced voltage, AC/DC generators, and step-up/step-down transformers." }
+                        ]
+                    },
+                    {
+                        id: "PHYS-7",
+                        section: "7. Radioactivity & Particles",
+                        title: "Radiation, Half-Life, Fission & Fusion",
+                        subtopics: [
+                            { code: "7.1-7.4", name: "Atomic Structure, Isotopes & Nuclide Notation", details: "Protons, neutrons, electrons, atomic/mass number, isotopes." },
+                            { code: "7.5-7.11", name: "Alpha, Beta, Gamma Properties, Practical 7.6, Nuclear Equations & GM Tube", details: "Ionising/penetrating power, Practical 7.6, decay equations, Geiger-Müller detector." },
+                            { code: "7.12-7.16", name: "Background Radiation, Half-Life, Uses & Contamination vs Irradiation", details: "Half-life calculations, medical/industrial uses, safety and handling." },
+                            { code: "7.17-7.22", name: "Nuclear Fission (U-235), Chain Reactions & Reactor Control", details: "Fission, chain reactions, control rods (cadmium/boron), moderator (graphite/water), shielding." },
+                            { code: "7.23-7.26", name: "Nuclear Fusion", details: "Joining light nuclei, energy source of stars, high temp/pressure due to electrostatic repulsion." }
+                        ]
+                    },
+                    {
+                        id: "PHYS-8",
+                        section: "8. Astrophysics",
+                        title: "Orbits, Stellar Life Cycles & HR Diagrams",
+                        subtopics: [
+                            { code: "8.1-8.6", name: "Universe Structure, Gravity, Orbits & Orbital Speed v = (2 * π * r) / T", details: "Galaxies, solar system, Milky Way; Gravitational field strength g; Gravitational force causing moons/planets/satellites/comets to orbit; Orbital speed v = (2 * π * r) / T." },
+                            { code: "8.7-8.10", name: "Stellar Classification & Life Cycles of Stars", details: "Colour/temperature; main sequence -> red giant -> white dwarf; red supergiant -> supernova -> neutron star/black hole." },
+                            { code: "8.11P-8.12P", name: "Absolute Magnitude & Hertzsprung-Russell (HR) Diagrams", details: "Axes and key regions on HR diagrams." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "lat",
+                name: "Latin",
+                priority: 6,
+                examBoard: "GCSE Latin",
+                allowedScope: "Language Paper (1h 30m) & Verse Set-Text Paper (1h)",
+                topics: [
+                    {
+                        id: "LAT-LANG",
+                        section: "Paper 1: Language (50% of Marks)",
+                        title: "Vocabulary, Grammar & Translation",
+                        subtopics: [
+                            { code: "LAT-VOCAB", name: "GCSE Vocabulary, Noun Genitives/Gender & Verb Principal Parts", details: "Mastery of the GCSE vocabulary list including noun genitives, gender, and verb principal parts." },
+                            { code: "LAT-GRAM-CLAUSES", name: "Subordinate Clauses: Indirect Statement, Purpose, Result & Cum Clauses", details: "Recognising and translating key Latin clause constructions." },
+                            { code: "LAT-GRAM-ABL-CMD", name: "Ablative Absolutes & Indirect Commands", details: "Syntax, translation, and grammar question practice." },
+                            { code: "LAT-GRAM-VERBS", name: "Passive Verbs, Participles & Subjunctives", details: "Forms, tenses, voices, and short grammar / English-to-Latin sentences." },
+                            { code: "LAT-UNSEEN", name: "Unseen Passage Translation into English", details: "Active translation practice of unseen Latin passages into clear, accurate English." }
+                        ]
+                    },
+                    {
+                        id: "LAT-TEXT",
+                        section: "Paper 2: Verse Set-Text (50% of Marks)",
+                        title: "Vergil Aeneid Book 1",
+                        subtopics: [
+                            { code: "VERG-TRANS", name: "Vergil Aeneid Book 1: Set Lines Translation & Word Roles", details: "Flawless translation of set lines from Aeneid Book 1; Explaining how specific Latin words contribute to English meaning and syntax." },
+                            { code: "VERG-8MARK", name: "Vergil Aeneid Book 1: 8-Mark Style Responses (5 Points)", details: "Structuring 8-mark points: 5 distinct points incorporating Latin quote, English translation, direct question answer, and stylistic analysis (e.g. word order, alliteration, enjambment, imagery)." },
+                            { code: "VERG-10MARK", name: "Vergil Aeneid Book 1: 10-Mark Thematic Essays (6 Points + Intro/Conclusion)", details: "Writing 10-mark thematic essays: 6 detailed points, one-sentence introduction and conclusion, covering quoted passage alongside unquoted sections of Aeneid Book 1." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "geo",
+                name: "Geography",
+                priority: 7,
+                examBoard: "Edexcel GCSE Geography",
+                allowedScope: "River Environments, Hazardous Environments, Urban Environments, Urban Fieldwork",
+                topics: [
+                    {
+                        id: "GEO-1",
+                        section: "River Environments (25 Marks)",
+                        title: "Hydrology, Landforms & Management",
+                        subtopics: [
+                            { code: "1.1a", name: "Hydrological Cycle & Drainage Basin Features", details: "Stores and transfers; source, watershed, channel network, mouth." },
+                            { code: "1.1b", name: "River Regimes & Storm Hydrographs", details: "Precipitation, storm hydrographs, temp, vegetation, land use, abstraction, dams." },
+                            { code: "1.2a", name: "Fluvial Processes & Channel Changes", details: "Erosion (vertical/lateral), weathering, mass movement, transport, deposition; width, depth, velocity, discharge." },
+                            { code: "1.2b", name: "Upper, Middle & Lower Course Landforms", details: "Waterfalls, interlocking spurs, meanders, oxbow lakes, floodplains, levees." },
+                            { code: "1.3a", name: "Water Demand, Supply & Quality", details: "Uses of water, supply vs demand variations, and water quality factors." },
+                            { code: "1.3b", name: "Flood Causes & Engineering Case Studies", details: "Rainfall, monsoons, snowmelt, relief, urbanisation; hard/soft engineering in developed vs developing/emerging countries." }
+                        ]
+                    },
+                    {
+                        id: "GEO-2",
+                        section: "Hazardous Environments (25 Marks)",
+                        title: "Tectonics, Cyclones & Hazard Response",
+                        subtopics: [
+                            { code: "3.1a", name: "Tropical Cyclones: Causes & Distribution", details: "Measurement/distribution; ocean temp >26.5°C, pressure, wind shear, Coriolis force." },
+                            { code: "3.1b", name: "Earthquakes & Volcanoes: Causes & Distribution", details: "Plate boundaries and hotspots." },
+                            { code: "3.2a", name: "Living in Hazard Areas & Vulnerability Factors", details: "Reasons for living in hazard zones; physical, social, economic vulnerability." },
+                            { code: "3.2b", name: "Hazard Case Study Impacts (Earthquake, Volcano & Cyclone)", details: "Short-term and long-term impacts of ONE named earthquake, ONE named volcano, and ONE named tropical cyclone." },
+                            { code: "3.3", name: "Earthquake Management Case Studies (Developed vs Developing)", details: "Preparation (warning, evacuation, building design, remote sensing, GIS); Short-term emergency relief; Long-term planning, risk assessment, and rebuilding in developed vs developing countries." }
+                        ]
+                    },
+                    {
+                        id: "GEO-3",
+                        section: "Urban Environments (25 Marks)",
+                        title: "Urbanisation, Challenges & Sustainability",
+                        subtopics: [
+                            { code: "6.1a", name: "Urbanisation Trends, Suburbanisation & Counter-Urbanisation", details: "Urbanisation processes over 50 years and emergence of megacities." },
+                            { code: "6.1b", name: "Rapid Urbanisation Challenges", details: "Congestion, transport, employment, crime, environmental issues." },
+                            { code: "6.2a", name: "Urban Land Use & Named Developed City Case Study", details: "Land use patterns; food, energy, transport, waste, segregation in a named developed city." },
+                            { code: "6.2b", name: "Named Developing/Emerging City Case Study", details: "Squatter settlements, informal economy, pollution." },
+                            { code: "6.3", name: "Rural-Urban Fringe (Greenfield vs Brownfield), Sustainability & Stakeholders", details: "Rural-urban fringe development (greenfield vs brownfield debate); Sustainable strategies (waste, transport, education, health, housing); Roles of planners, politicians, and developers." }
+                        ]
+                    },
+                    {
+                        id: "GEO-4",
+                        section: "Urban Fieldwork (20 Marks)",
+                        title: "Primary & Secondary Data Enquiry",
+                        subtopics: [
+                            { code: "FIELD-1a", name: "Quantitative Urban Fieldwork Methods", details: "Environmental Quality Survey (EQS), structured closed questionnaires, urban land use surveys." },
+                            { code: "FIELD-1b", name: "Qualitative Urban Fieldwork Methods", details: "Annotated photographs and stakeholder interviews." },
+                            { code: "FIELD-2", name: "Secondary Data, Socio-Economic Analysis & Fieldwork Evaluation", details: "Local reports on urban community change, historical land use maps, socio-economic dataset analysis, presenting and evaluating fieldwork findings." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "chem",
+                name: "Chemistry",
+                priority: 8,
+                examBoard: "Pearson Edexcel International GCSE (4CH1)",
+                allowedScope: "Paper 1 and Paper 2 Topics",
+                topics: [
+                    {
+                        id: "CHEM-1",
+                        section: "1. Principles of Chemistry",
+                        title: "States, Atomic Structure, Bonding & Formulae",
+                        subtopics: [
+                            { code: "1.1-1.3", name: "States of Matter, Interconversions & Diffusion", details: "Particle arrangement, movement, energy; diffusion and dilution experiments." },
+                            { code: "1.4-1.7C", name: "Solubility, Solubility Curves & Practical 1.7C", details: "Solute, solvent, saturated solution, g/100g solvent (1.5C), solubility curves (1.6C), Practical 1.7C." },
+                            { code: "1.8-1.10", name: "Elements, Compounds, Mixtures & Purity", details: "Classifying substances; fixed melting point vs mixture melting range." },
+                            { code: "1.11-1.13", name: "Separation Techniques, Chromatography, Rf & Practical 1.13", details: "Simple/fractional distillation, filtration, crystallisation, paper chromatography, Rf calculations, Practical 1.13." },
+                            { code: "1.14-1.18", name: "Atomic Structure, Isotopes & RAM (Ar) Calculations", details: "Sub-atomic particles, atomic/mass number, isotopes, RAM calculations." },
+                            { code: "1.19-1.24", name: "Periodic Table (Groups/Periods, Config 1-20), Metals/Non-Metals & Group 0", details: "Electronic configurations 1-20, metal/non-metal oxides, noble gas inertness." },
+                            { code: "1.25-1.30", name: "Equations, Formula Mass (Mr), Moles (mass/Mr), Reacting Masses & % Yield", details: "Balanced equations with state symbols and quantitative mole calculations." },
+                            { code: "1.31-1.36", name: "Empirical/Molecular Formula, Concentration (mol/dm^3), Gas Volume (24 dm^3) & Practical 1.36", details: "Formula calculations, solution/gas mole laws, and metal oxide formula practical." },
+                            { code: "1.37-1.43", name: "Ionic Bonding, Dot-and-Cross & Giant Ionic Lattices", details: "Electron transfer, ion charges, mp/bp, conductivity." },
+                            { code: "1.44-1.51", name: "Covalent Bonding, Simple Molecular vs Giant Covalent (Diamond/Graphite/C60)", details: "Shared electron pairs, dot-and-cross diagrams, structures and properties." },
+                            { code: "1.52C-1.54C", name: "Metallic Bonding (2D Lattice & Delocalised Electrons)", details: "Conductivity and malleability of metals." },
+                            { code: "1.55-1.60C", name: "Electrolysis (Molten & Aqueous), Half-Equations & Practical 1.60C", details: "Lead bromide, aqueous NaCl, H2SO4, CuSO4; anode oxidation vs cathode reduction." }
+                        ]
+                    },
+                    {
+                        id: "CHEM-2",
+                        section: "2. Inorganic Chemistry",
+                        title: "Group Trends, Reactivity & Salt Preparation",
+                        subtopics: [
+                            { code: "2.1-2.4C", name: "Group 1 Alkali Metals (Li, Na, K) & Reactivity Trend", details: "Reactions with water & air and electronic configuration explanation." },
+                            { code: "2.5-2.8C", name: "Group 7 Halogens (Cl, Br, I), Displacement & Reactivity Trend", details: "Colours, physical states, displacement reactions, and electronic configuration explanation." },
+                            { code: "2.15-2.18", name: "Reactivity Series, Displacement & Rusting Prevention", details: "K to Au series, displacement reactions, barrier/galvanising/sacrificial protection." },
+                            { code: "2.19-2.27C", name: "Redox, Metal Extraction (Carbon vs Electrolysis) & Alloys", details: "Oxidation/reduction/agents, ore extraction methods, and alloy hardness." },
+                            { code: "2.28-2.34C", name: "Indicators, pH Scale, Acids/Alkalis & Titration (2.33C)", details: "Litmus, phenolphthalein, methyl orange, H+/OH- ions, titration procedure." },
+                            { code: "2.35-2.43C", name: "Solubility Rules, Salt Preparation Methods & Practicals 2.42 / 2.43C", details: "Insoluble base + acid, titration (2.40C), precipitation (2.41C), CuSO4 crystals, PbSO4 precipitate." },
+                            { code: "2.44-2.45", name: "Gas Tests (H2, O2, CO2, NH3, Cl2) & Flame Tests (Li+, Na+, K+, Ca2+, Cu2+)", details: "Observations and positive test results." },
+                            { code: "2.46-2.50", name: "Cation Tests, Anion Tests & Water Tests", details: "NaOH cation tests; AgNO3/BaCl2/HCl anion tests; anhydrous CuSO4 & boiling point 100°C." }
+                        ]
+                    },
+                    {
+                        id: "CHEM-3",
+                        section: "3. Physical Chemistry",
+                        title: "Rates of Reaction & Equilibrium",
+                        subtopics: [
+                            { code: "3.9-3.14C", name: "Rates of Reaction, Collision Theory, Activation Energy & Reaction Profiles (ΔH)", details: "Surface area, concentration, pressure, temperature, catalysts; energy diagrams." },
+                            { code: "3.15-3.16", name: "Practicals 3.15 (Marble + HCl) & 3.16 (H2O2 Decomposition)", details: "Rate investigations and gas collection/catalysts." },
+                            { code: "3.17-3.22C", name: "Reversible Reactions & Dynamic Equilibrium Shifts (Temp, Pressure, Catalysts)", details: "Reversible reactions (CuSO4 dehydration, NH4Cl thermal decomposition); Dynamic equilibrium features (equal rates, constant concentrations 3.20C); Position of equilibrium shifts with temperature and pressure changes (3.22C); Catalyst no effect on equilibrium position (3.21C)." }
+                        ]
+                    },
+                    {
+                        id: "CHEM-4",
+                        section: "4. Organic Chemistry",
+                        title: "Hydrocarbons, Fractions & Polymers",
+                        subtopics: [
+                            { code: "4.1-4.6", name: "Hydrocarbons, Formulae, Homologous Series, Isomerism, IUPAC (up to C6) & Reaction Types", details: "Hydrocarbon definition; Empirical, molecular, general, structural, displayed formulae; Homologous series, functional groups, isomerism; IUPAC naming up to 6 carbons; Reaction types: substitution, addition, combustion." },
+                            { code: "4.7-4.13", name: "Fractional Distillation of Crude Oil & Fraction Trends/Uses", details: "Refinery gases to bitumen; viscosity, boiling point, colour trends." },
+                            { code: "4.14-4.18", name: "Combustion (Complete/Incomplete, CO), Acid Rain (SO2/NOx) & Catalytic Cracking", details: "Silica/alumina catalyst at 600-700°C." },
+                            { code: "4.19-4.23", name: "Alkanes (CnH2n+2, Isomers up to C5, UV Substitution)", details: "Saturated hydrocarbons and halogenation." },
+                            { code: "4.24-4.28", name: "Alkenes (CnH2n, Isomers up to C4, Bromine Addition & Bromine Water Test)", details: "Unsaturated hydrocarbons and test distinguishing alkanes vs alkenes." },
+                            { code: "4.44-4.47", name: "Addition Polymers (Ethene, Propene, Chloroethene, PTFE) & Disposal Issues", details: "Addition polymerisation of monomers; Repeat units for poly(ethene), poly(propene), poly(chloroethene), PTFE; Deducing monomer from repeat unit; Disposal problems (inertness, non-biodegradability, toxic gases when burned)." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "fre",
+                name: "French",
+                priority: 9,
+                examBoard: "Edexcel / AQA GCSE French",
+                allowedScope: "Core Grammar, Tenses, Listening, Reading, Speaking & Writing",
+                topics: [
+                    {
+                        id: "FRE-GRAM",
+                        section: "Grammar & Tenses",
+                        title: "Core Tenses, Irregular Verbs & Syntax",
+                        subtopics: [
+                            { code: "FRE-1", name: "Present, Perfect (Passé Composé) & Imperfect Tenses", details: "Regular -er/-ir/-re verbs, avoir vs être auxiliaries, and key irregular verbs." },
+                            { code: "FRE-2", name: "Near Future, Simple Future & Conditional Tenses", details: "Aller + infinitive, future stems, and conditional clauses (si + imperfect -> conditional)." },
+                            { code: "FRE-3", name: "Subjunctive Triggers, Negatives & Object Pronouns", details: "Il faut que..., ne...jamais/plus/rien/que, direct/indirect object pronouns (le, la, les, lui, leur, y, en)." }
+                        ]
+                    },
+                    {
+                        id: "FRE-SKILLS",
+                        section: "Themes & Exam Skills",
+                        title: "Vocabulary, Listening, Speaking & Writing",
+                        subtopics: [
+                            { code: "FRE-4", name: "Theme Vocabulary: Identity, Culture, Local Area & Holidays", details: "High-frequency adjectives, connectives, time phrases, and opinion structures." },
+                            { code: "FRE-5", name: "Theme Vocabulary: School, Future Plans, Global & Environmental Issues", details: "Topic-specific nouns/verbs for role-play, photocard, and 90/150-word essays." },
+                            { code: "FRE-6", name: "Listening & Reading Comprehension Practice", details: "Past paper trap-spotting (negatives, tense shifts, distractors) and translation skills." }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // ==================== 2. CHRISTMAS HOLIDAY SCHEDULE JSON (DEC 18, 2026 - JAN 4, 2027) ====================
+        // Lent Term 2027 begins Tuesday, January 5, 2027 (Boarders return & INSET Monday, January 4, 2027).
+        // Every active study day has SIX 1-hour core chunks + 45m Lunch Break (12:30–13:15) + ONE 1-hour Flex Slot.
+        // Priority Order: 1. Maths, 2. Computer Science, 3. Biology, 4. English, 5. Physics, 6. Latin, 7. Geography, 8. Chemistry, 9. French.
+        // All Latin and French blocks are labeled strictly as "Latin" or "French" with no specific sub-topic.
+        // Week 3 includes scope for 1 full past paper per subject (excluding French).
+        const CHRISTMAS_SCHEDULE = [
+            {
+                weekLabel: "Part 1: Fri Dec 18 – Sun Dec 20, 2026",
+                days: [
+                    {
+                        date: "2026-12-18",
+                        dayLabel: "Fri Dec 18",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-1", code: "ADD-TRIG-1/2", topic: "Additional Maths: Sine/Cosine Rules, Trig Equations & Identities" },
+                            { time: "10:15–11:15", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.4", code: "3.4.1 – 3.4.5", topic: "Von Neumann CPU, FDE Cycle, Storage & Boolean Logic Circuits" },
+                            { time: "11:30–12:30", subject: "English", subjectId: "eng", topicId: "ENG-LIT-1", code: "POEM-5 / POEM-6", topic: "Anthology Poetry: 'Piano' & 'Poem at Thirty-Nine'" },
+                            { time: "13:15–14:15", subject: "Physics", subjectId: "phys", topicId: "PHYS-2", code: "2.1 – 2.21", topic: "Mains Safety, P=IV, E=IVt, I-V Graphs, LDRs & Ohm's Law" },
+                            { time: "14:30–15:30", subject: "Latin", subjectId: "lat", topicId: null, code: "LATIN", topic: "Latin" },
+                            { time: "15:45–16:45", subject: "French", subjectId: "fre", topicId: null, code: "FRENCH", topic: "French" }
+                        ],
+                        defaultFlex: "Flex Slot: Comparative Poetry Essay timed plan (40 mins)"
+                    },
+                    {
+                        date: "2026-12-19",
+                        dayLabel: "Sat Dec 19",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-2", code: "ADD-POLY", topic: "Additional Maths: Polynomial Long Division & Factor Theorem" },
+                            { time: "10:15–11:15", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-2", code: "ADD-COMB-1/2", topic: "Additional Maths: nPr, nCr, Binomial Expansion & Distribution" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-2.4", code: "2.24 – 2.39", topic: "Human Digestion, Bile, Villi, Calorimetry & Respiration" },
+                            { time: "13:15–14:15", subject: "Physics", subjectId: "phys", topicId: "PHYS-2", code: "2.22P – 2.28P", topic: "Electrostatics, Friction Charging (2.23P), Dangers & Uses" },
+                            { time: "14:30–15:30", subject: "Geography", subjectId: "geo", topicId: "GEO-1", code: "1.3 / 3.1", topic: "Flood Engineering Case Studies & Cyclone/Tectonic Causes" },
+                            { time: "15:45–16:45", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-1", code: "1.14 – 1.36", topic: "Atomic Structure, RAM, Moles, Empirical Formula & Gas Volume" }
+                        ],
+                        defaultFlex: "Flex Slot: Chemistry Mole & Reacting Mass calculations"
+                    },
+                    {
+                        date: "2026-12-20",
+                        dayLabel: "Sun Dec 20",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-3", code: "ADD-COORD-1/2", topic: "Additional Maths: Coordinate Geometry of Lines & Circles" },
+                            { time: "10:15–11:15", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.5", code: "3.5.1 – 3.5.5", topic: "LAN/WAN, Star/Bus Topologies, TCP/IP 4-Layer Model & WEP/WPA" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-2.6", code: "2.40B – 2.50", topic: "Plant & Human Gas Exchange, Alveoli, Smoking & Breathing Rate" },
+                            { time: "13:15–14:15", subject: "English", subjectId: "eng", topicId: "ENG-LIT-2", code: "TFA-THEMES", topic: "Things Fall Apart: Themes, Igbo Culture & Colonialism (Closed Book)" },
+                            { time: "14:30–15:30", subject: "Latin", subjectId: "lat", topicId: null, code: "LATIN", topic: "Latin" },
+                            { time: "15:45–16:45", subject: "Physics", subjectId: "phys", topicId: "PHYS-3", code: "3.1 – 3.13", topic: "Wave Equations (v=fλ), Doppler Effect & Electromagnetic Spectrum" }
+                        ],
+                        defaultFlex: "Flex Slot: Opening Weekend Review & Red-to-Amber re-test"
+                    }
+                ]
+            },
+            {
+                weekLabel: "Week 2: Mon Dec 21 – Sun Dec 27, 2026",
+                days: [
+                    {
+                        date: "2026-12-21",
+                        dayLabel: "Mon Dec 21",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-3", code: "ADD-CALC-1/2", topic: "Additional Maths: Differentiation & Stationary/Turning Points" },
+                            { time: "10:15–11:15", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-3", code: "ADD-CALC-3", topic: "Additional Maths: Equations of Tangents and Normals" },
+                            { time: "11:30–12:30", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.6", code: "3.6.1 – 3.6.2", topic: "Malware, Social Engineering, SQL Injection & Cyber Defences" },
+                            { time: "13:15–14:15", subject: "Biology", subjectId: "bio", topicId: "BIO-2.7", code: "2.51 – 2.58B", topic: "Xylem, Phloem, Root Hair Absorption & Potometer Transpiration" },
+                            { time: "14:30–15:30", subject: "English", subjectId: "eng", topicId: "ENG-LIT-2", code: "TFA-CHAR", topic: "Things Fall Apart: Character Analysis & Okonkwo's Downfall" },
+                            { time: "15:45–16:45", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-1", code: "1.37 – 1.60C", topic: "Ionic, Covalent, Metallic Bonding & Molten/Aqueous Electrolysis" }
+                        ],
+                        defaultFlex: "Flex Slot: Things Fall Apart key quote memorisation"
+                    },
+                    {
+                        date: "2026-12-22",
+                        dayLabel: "Tue Dec 22",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-IG-2", code: "IG-ALG", topic: "iGCSE Higher Mixed Algebra & Functions Practice" },
+                            { time: "10:15–11:15", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.7", code: "3.7.1 – 3.7.2", topic: "Relational Databases, ERDs (1:1, 1:M, M:N) & SQL Queries" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-2.7", code: "2.59 – 2.69", topic: "Blood Components, Immunity, Vaccination, Heart & CHD" },
+                            { time: "13:15–14:15", subject: "Physics", subjectId: "phys", topicId: "PHYS-3", code: "3.14 – 3.22", topic: "Reflection, Snell's Law (n=sin i/sin r), TIR & Critical Angle" },
+                            { time: "14:30–15:30", subject: "Latin", subjectId: "lat", topicId: null, code: "LATIN", topic: "Latin" },
+                            { time: "15:45–16:45", subject: "Geography", subjectId: "geo", topicId: "GEO-2", code: "3.2 – 3.3", topic: "Hazard Vulnerability & Earthquake/Volcano/Cyclone Case Studies" }
+                        ],
+                        defaultFlex: "Flex Slot: SQL JOIN & WHERE query practice"
+                    },
+                    {
+                        date: "2026-12-23",
+                        dayLabel: "Wed Dec 23",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-1", code: "ADD-MIXED", topic: "Additional Maths: Trigonometry & Polynomials Mixed Drill" },
+                            { time: "10:15–11:15", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-3", code: "ADD-MIXED-2", topic: "Additional Maths: Calculus & Circle Geometry Mixed Drill" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-2.8", code: "2.70 – 2.79B", topic: "Kidney Nephron, Ultrafiltration, PCT Reabsorption & ADH" },
+                            { time: "13:15–14:15", subject: "English", subjectId: "eng", topicId: "ENG-LANG-1", code: "LANG-Q5", topic: "Language Paper 1 Q5: Non-Fiction Reading Comparison (45m)" },
+                            { time: "14:30–15:30", subject: "Physics", subjectId: "phys", topicId: "PHYS-4", code: "4.1 – 4.17", topic: "Energy Stores, Sankey Diagrams, Insulation (4.9), W=Fd, GPE & KE" },
+                            { time: "15:45–16:45", subject: "French", subjectId: "fre", topicId: null, code: "FRENCH", topic: "French" }
+                        ],
+                        defaultFlex: "Flex Slot: Physics Energy & Power equation drills"
+                    },
+                    {
+                        date: "2026-12-24",
+                        dayLabel: "Thu Dec 24",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-IG-4", code: "IG-GEOM", topic: "iGCSE Geometry, Surds & Cumulative Frequency" },
+                            { time: "10:15–11:15", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.1", code: "3.1 – 3.3", topic: "Algorithm Tracing, Searching/Sorting & Data Representation" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-2.9", code: "2.80 – 2.95B", topic: "Homeostasis, Plant Tropisms, Reflex Arc, Eye, Skin & Hormones" },
+                            { time: "13:15–14:15", subject: "Latin", subjectId: "lat", topicId: null, code: "LATIN", topic: "Latin" },
+                            { time: "14:30–15:30", subject: "Geography", subjectId: "geo", topicId: "GEO-3", code: "6.1 – 6.2", topic: "Urbanisation Trends & Developed vs Developing City Case Studies" },
+                            { time: "15:45–16:45", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-2", code: "2.1 – 2.27C", topic: "Group 1 & 7 Trends, Reactivity Series, Redox & Metal Extraction" }
+                        ],
+                        defaultFlex: "Flex Slot: Christmas Eve Light Flashcard Review"
+                    },
+                    {
+                        date: "2026-12-25",
+                        dayLabel: "Fri Dec 25",
+                        blocked: true,
+                        blockTitle: "BLOCKED OUT — CHRISTMAS DAY",
+                        blockSubtitle: "Holiday • Enjoy the day with zero revision"
+                    },
+                    {
+                        date: "2026-12-26",
+                        dayLabel: "Sat Dec 26",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-IG-2", code: "IG-GRAPHS", topic: "iGCSE Higher Algebra, Simultaneous Quadratics & Graphs" },
+                            { time: "10:15–11:15", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.4", code: "3.4 – 3.7", topic: "Systems Architecture, Networks, Security & SQL Consolidation" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-3.1", code: "3.1 – 3.13", topic: "Plant/Human Reproduction, Germination (3.5) & Menstrual Cycle" },
+                            { time: "13:15–14:15", subject: "English", subjectId: "eng", topicId: "ENG-LANG-2", code: "LANG-LETTER", topic: "Transactional Writing: Letter Format & Persuasive Devices" },
+                            { time: "14:30–15:30", subject: "Physics", subjectId: "phys", topicId: "PHYS-5", code: "5.1 – 5.15", topic: "Density (5.4), Fluid Pressure (p=hρg), SHC (5.11P) & Gas Laws" },
+                            { time: "15:45–16:45", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-2", code: "2.28 – 2.50", topic: "Titrations, Salt Prep Practicals (2.42/2.43C) & Ion/Gas Tests" }
+                        ],
+                        defaultFlex: "Flex Slot: Chemistry Flame, Cation & Anion Test recall"
+                    },
+                    {
+                        date: "2026-12-27",
+                        dayLabel: "Sun Dec 27",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-3", code: "ADD-CALC", topic: "Additional Maths Calculus, Tangents & Normals Review" },
+                            { time: "10:15–11:15", subject: "Biology", subjectId: "bio", topicId: "BIO-3.2", code: "3.14 – 3.27", topic: "DNA/RNA, Protein Synthesis (3.18B), Monohybrid Crosses & Pedigrees" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-3.3", code: "3.28 – 3.39", topic: "Mitosis vs Meiosis, Mutations, Natural Selection & Antibiotic Resistance" },
+                            { time: "13:15–14:15", subject: "Physics", subjectId: "phys", topicId: "PHYS-6", code: "6.1 – 6.20P", topic: "Magnetism, Fleming's Left-Hand Rule, Motors & Transformers" },
+                            { time: "14:30–15:30", subject: "Physics", subjectId: "phys", topicId: "PHYS-7", code: "7.1 – 8.12P", topic: "Radioactivity, Half-Life, Fission/Fusion & Astrophysics" },
+                            { time: "15:45–16:45", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-3", code: "3.9 – 4.47", topic: "Rates, Dynamic Equilibrium & Organic Chemistry (Alkanes/Alkenes/Polymers)" }
+                        ],
+                        defaultFlex: "Flex Slot: End of Content Coverage Audit before Week 3 Past Papers"
+                    }
+                ]
+            },
+            {
+                weekLabel: "Week 3 (Past Papers) & Pre-Lent Term: Mon Dec 28, 2026 – Mon Jan 4, 2027 (Lent Term Begins Tue Jan 5)",
+                days: [
+                    {
+                        date: "2026-12-28",
+                        dayLabel: "Mon Dec 28",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-IG-1", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Maths (Part 1 — Timed Exam Conditions)" },
+                            { time: "10:15–11:15", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-3", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Maths (Part 2 + Mark Scheme Review)" },
+                            { time: "11:30–12:30", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.2", code: "3.2 / 3.1", topic: "Pseudocode Algorithm Writing & Trace Table Accuracy Drill" },
+                            { time: "13:15–14:15", subject: "Biology", subjectId: "bio", topicId: "BIO-2.2", code: "BIO-PRAC", topic: "Biology Core Practicals Review (2.9, 2.12, 2.17, 2.23, 2.58B, 3.5)" },
+                            { time: "14:30–15:30", subject: "English", subjectId: "eng", topicId: "ENG-LANG-2", code: "LANG-SPEECH", topic: "Transactional Writing: Speech & Article Rhetoric Practice" },
+                            { time: "15:45–16:45", subject: "French", subjectId: "fre", topicId: null, code: "FRENCH", topic: "French" }
+                        ],
+                        defaultFlex: "Flex Slot: Maths Past Paper Error Log & Red-Topic Drill"
+                    },
+                    {
+                        date: "2026-12-29",
+                        dayLabel: "Tue Dec 29",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.1", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Computer Science (Part 1 — Timed)" },
+                            { time: "10:15–11:15", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.4", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Computer Science (Part 2 + Mark Scheme)" },
+                            { time: "11:30–12:30", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-1", code: "ADD-DRILL", topic: "Additional Maths Trig Identities & Calculus Error Correction" },
+                            { time: "13:15–14:15", subject: "Physics", subjectId: "phys", topicId: "PHYS-1", code: "1.1 – 1.28P", topic: "Forces, Momentum (p=mv), Terminal Velocity & Hooke's Law Recap" },
+                            { time: "14:30–15:30", subject: "Latin", subjectId: "lat", topicId: null, code: "LATIN", topic: "Latin" },
+                            { time: "15:45–16:45", subject: "Geography", subjectId: "geo", topicId: "GEO-4", code: "FIELD-2", topic: "Urban Fieldwork Evaluation, Secondary Data & Case Study Recap" }
+                        ],
+                        defaultFlex: "Flex Slot: CS Past Paper Mark Scheme & SQL/Trace Table Check"
+                    },
+                    {
+                        date: "2026-12-30",
+                        dayLabel: "Wed Dec 30",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Biology", subjectId: "bio", topicId: "BIO-1.1", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Biology (Part 1 — Timed Exam Conditions)" },
+                            { time: "10:15–11:15", subject: "Biology", subjectId: "bio", topicId: "BIO-3.2", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Biology (Part 2 + Mark Scheme Review)" },
+                            { time: "11:30–12:30", subject: "Maths", subjectId: "math", topicId: "MATH-IG-2", code: "WEAK-TOPICS", topic: "Targeted Drill on Red-Rated Maths & Additional Maths Subtopics" },
+                            { time: "13:15–14:15", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-1", code: "1.25 – 1.60C", topic: "Moles, Empirical Formula & Electrolysis Pre-Paper Recap" },
+                            { time: "14:30–15:30", subject: "English", subjectId: "eng", topicId: "ENG-LIT-1", code: "ENG-QUOTES", topic: "Anthology 6 Poems & Things Fall Apart Quote/Theme Prep" },
+                            { time: "15:45–16:45", subject: "French", subjectId: "fre", topicId: null, code: "FRENCH", topic: "French" }
+                        ],
+                        defaultFlex: "Flex Slot: Biology Past Paper Mark Scheme & 6-Mark Question Review"
+                    },
+                    {
+                        date: "2026-12-31",
+                        dayLabel: "Thu Dec 31",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "English", subjectId: "eng", topicId: "ENG-LIT-1", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: English (Part 1 — Timed Essay)" },
+                            { time: "10:15–11:15", subject: "English", subjectId: "eng", topicId: "ENG-LANG-1", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: English (Part 2 + Self-Mark Rubric)" },
+                            { time: "11:30–12:30", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-1", code: "FORMULA-AUDIT", topic: "Maths & Additional Maths Formula Sheet & Identities Recall" },
+                            { time: "13:15–14:15", subject: "Physics", subjectId: "phys", topicId: "PHYS-4", code: "PHYS-PRAC", topic: "Physics Core Practicals & All Equations Pre-Paper Recall" },
+                            { time: "14:30–15:30", subject: "Latin", subjectId: "lat", topicId: null, code: "LATIN", topic: "Latin" },
+                            { time: "15:45–16:45", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-2", code: "2.44 – 2.50", topic: "Gas, Flame, Cation & Anion Tests Rapid Recall" }
+                        ],
+                        defaultFlex: "Flex Slot: New Year's Eve Wrap-up & Spec RAG Audit"
+                    },
+                    {
+                        date: "2027-01-01",
+                        dayLabel: "Fri Jan 1",
+                        blocked: true,
+                        blockTitle: "BLOCKED OUT — NEW YEAR'S DAY",
+                        blockSubtitle: "Holiday • Full day off with zero revision"
+                    },
+                    {
+                        date: "2027-01-02",
+                        dayLabel: "Sat Jan 2",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Physics", subjectId: "phys", topicId: "PHYS-1", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Physics (Part 1 — Timed Exam Conditions)" },
+                            { time: "10:15–11:15", subject: "Physics", subjectId: "phys", topicId: "PHYS-6", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Physics (Part 2 + Mark Scheme Review)" },
+                            { time: "11:30–12:30", subject: "Maths", subjectId: "math", topicId: "MATH-IG-2", code: "MOCK-PREP-1", topic: "Maths High-Yield Problem Solving & Proof Questions" },
+                            { time: "13:15–14:15", subject: "Latin", subjectId: "lat", topicId: null, code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Latin (Part 1 — Timed)" },
+                            { time: "14:30–15:30", subject: "Latin", subjectId: "lat", topicId: null, code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Latin (Part 2 + Mark Scheme)" },
+                            { time: "15:45–16:45", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.6", code: "CS-RED", topic: "Computer Science Red/Amber Spec Points Consolidation" }
+                        ],
+                        defaultFlex: "Flex Slot: Physics & Latin Past Paper Error Log Review"
+                    },
+                    {
+                        date: "2027-01-03",
+                        dayLabel: "Sun Jan 3",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Geography", subjectId: "geo", topicId: "GEO-1", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Geography (Part 1 — Timed)" },
+                            { time: "10:15–11:15", subject: "Geography", subjectId: "geo", topicId: "GEO-3", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Geography (Part 2 + Mark Scheme)" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-2.8", code: "FINAL-BIO", topic: "Biology Red-Rated Subtopics & Synoptic Consolidation" },
+                            { time: "13:15–14:15", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-1", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Chemistry (Part 1 — Timed)" },
+                            { time: "14:30–15:30", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-4", code: "PAST-PAPER", isPastPaper: true, topic: "📝 FULL PAST PAPER: Chemistry (Part 2 + Mark Scheme)" },
+                            { time: "15:45–16:45", subject: "French", subjectId: "fre", topicId: null, code: "FRENCH", topic: "French" }
+                        ],
+                        defaultFlex: "Flex Slot: Geography & Chemistry Past Paper Mark Scheme Check"
+                    },
+                    {
+                        date: "2027-01-04",
+                        dayLabel: "Mon Jan 4 (INSET)",
+                        blocked: false,
+                        chunks: [
+                            { time: "09:00–10:00", subject: "Maths", subjectId: "math", topicId: "MATH-ADD-1", code: "PRE-LENT-1", topic: "Pre-Lent Term Maths & Additional Maths Warm-Up" },
+                            { time: "10:15–11:15", subject: "Computer Science", subjectId: "cs", topicId: "CS-3.7", code: "PRE-LENT-2", topic: "Pre-Lent Term Algorithms, SQL & Networks Recap" },
+                            { time: "11:30–12:30", subject: "Biology", subjectId: "bio", topicId: "BIO-2.5", code: "PRE-LENT-3", topic: "Pre-Lent Term Respiration, Transport & Inheritance Recap" },
+                            { time: "13:15–14:15", subject: "English", subjectId: "eng", topicId: "ENG-LANG-2", code: "PRE-LENT-4", topic: "Pre-Lent Term Reading & Transactional Writing Structure Check" },
+                            { time: "14:30–15:30", subject: "Latin", subjectId: "lat", topicId: null, code: "LATIN", topic: "Latin" },
+                            { time: "15:45–16:45", subject: "Chemistry", subjectId: "chem", topicId: "CHEM-4", code: "PRE-LENT-5", topic: "Pre-Lent Term Key Equations, Tests & Organic Recap (Lent Term Starts Tue Jan 5)" }
+                        ],
+                        defaultFlex: "Flex Slot: Pack bag for Lent Term (begins Tue Jan 5, 2027) & final review"
+                    }
+                ]
+            }
+        ];
+
+        // Subject color badges for schedule cards
+        const SUBJECT_STYLES = {
+            "Maths": "bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 badge:bg-blue-600",
+            "Computer Science": "bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200 dark:border-cyan-800 text-cyan-900 dark:text-cyan-200",
+            "Biology": "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200",
+            "English": "bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800 text-purple-900 dark:text-purple-200",
+            "Physics": "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200",
+            "Latin": "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200",
+            "Geography": "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200",
+            "Chemistry": "bg-teal-50 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-200",
+            "French": "bg-pink-50 dark:bg-pink-950/40 border-pink-200 dark:border-pink-800 text-pink-900 dark:text-pink-200"
+        };
+
+        const SUBJECT_PILL_COLORS = {
+            "Maths": "bg-blue-600 text-white",
+            "Computer Science": "bg-cyan-600 text-white",
+            "Biology": "bg-emerald-600 text-white",
+            "English": "bg-purple-600 text-white",
+            "Physics": "bg-indigo-600 text-white",
+            "Latin": "bg-rose-600 text-white",
+            "Geography": "bg-amber-600 text-white",
+            "Chemistry": "bg-teal-600 text-white",
+            "French": "bg-pink-600 text-white"
+        };
+
+        // ==================== STATE MANAGEMENT ====================
+        const STORAGE_KEY = 'abingdon_gcse_revision_xmas_v3';
+        let appState = {
+            items: {},          // { [itemKey]: { rag: 'NONE' | 'RED' | 'AMBER' | 'GREEN', starred: false, note: '' } }
+            scheduleDone: {},   // { "2026-12-14::0": true, "2026-12-14::flex": false }
+            flexTexts: {},      // { "2026-12-14": "Custom flex topic" }
+            snapshots: [],
+            darkMode: false
+        };
+
+        let activeMultiFilters = new Set();
+        let highlightedSubjectId = null;
+        let highlightedTopicId = null;
+
+        function getItemKey(subjectId, topicId, code) {
+            return `${subjectId}::${topicId}::${code}`;
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.items = parsed.items || {};
+                    appState.scheduleDone = parsed.scheduleDone || {};
+                    appState.flexTexts = parsed.flexTexts || {};
+                    appState.snapshots = parsed.snapshots || [];
+                    appState.darkMode = !!parsed.darkMode;
+                }
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+            applyDarkModeClass();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        function getItemState(key) {
+            if (!appState.items[key]) {
+                appState.items[key] = { rag: 'NONE', starred: false, note: '' };
+            }
+            return appState.items[key];
+        }
+
+        // ==================== NOTIFICATIONS & CONFIRM MODAL ====================
+        let toastTimer = null;
+        function showToast(message, icon = '✅') {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            banner.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3000);
+        }
+
+        function promptResetData() {
+            document.getElementById('confirmTitle').textContent = 'Reset All Revision Data?';
+            document.getElementById('confirmDesc').textContent = 'This will permanently clear all your RAG ratings, stars, notes, completed schedule chunks, custom Flex Slots, and progress snapshots.';
+            const btn = document.getElementById('confirmActionBtn');
+            btn.onclick = () => {
+                appState = { items: {}, scheduleDone: {}, flexTexts: {}, snapshots: [], darkMode: appState.darkMode };
+                saveState();
+                renderSchedule();
+                renderTracker();
+                renderAnalytics();
+                closeConfirmModal();
+                showToast('All revision data has been reset.', '🗑️');
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        // ==================== DARK MODE ====================
+        function applyDarkModeClass() {
+            const html = document.documentElement;
+            const icon = document.getElementById('darkIcon');
+            const text = document.getElementById('darkText');
+            if (appState.darkMode) {
+                html.classList.add('dark');
+                if (icon) icon.textContent = '☀️';
+                if (text) text.textContent = 'Light';
+            } else {
+                html.classList.remove('dark');
+                if (icon) icon.textContent = '🌙';
+                if (text) text.textContent = 'Dark';
+            }
+        }
+
+        function toggleDarkMode() {
+            appState.darkMode = !appState.darkMode;
+            applyDarkModeClass();
+            saveState();
+        }
+
+        // ==================== TABS ====================
+        function switchTab(tabName) {
+            const views = {
+                schedule: document.getElementById('viewSchedule'),
+                tracker: document.getElementById('viewTracker'),
+                analytics: document.getElementById('viewAnalytics')
+            };
+            const btns = {
+                schedule: document.getElementById('tabBtnSchedule'),
+                tracker: document.getElementById('tabBtnTracker'),
+                analytics: document.getElementById('tabBtnAnalytics')
+            };
+
+            Object.keys(views).forEach(key => {
+                if (key === tabName) {
+                    views[key].classList.remove('hidden');
+                    btns[key].className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition-all flex items-center gap-1.5';
+                } else {
+                    views[key].classList.add('hidden');
+                    btns[key].className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1.5';
+                }
+            });
+
+            if (tabName === 'analytics') renderAnalytics();
+        }
+
+        function toggleHeaderDataMenu() {
+            const menu = document.getElementById('headerDataMenu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function closeHeaderDataMenu() {
+            const menu = document.getElementById('headerDataMenu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('dataMenuWrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeHeaderDataMenu();
+            }
+        });
+
+        function jumpToSpecFromSlot(subjectId, subjectName, topicId) {
+            activeMultiFilters.clear();
+            document.getElementById('searchInput').value = '';
+            document.getElementById('subjectFilter').value = subjectId || 'ALL';
+            highlightedSubjectId = subjectId || null;
+            highlightedTopicId = topicId || null;
+            syncFilterButtonsUI();
+            switchTab('tracker');
+            applyFilters();
+
+            if (topicId) {
+                const accEl = document.getElementById(`acc-${topicId}`);
+                const chevEl = document.getElementById(`chevron-${topicId}`);
+                if (accEl && accEl.classList.contains('hidden')) {
+                    accEl.classList.remove('hidden');
+                    if (chevEl) chevEl.style.transform = 'rotate(0deg)';
+                }
+            }
+
+            setTimeout(() => {
+                const targetEl = topicId
+                    ? document.getElementById(`topic-block-${topicId}`)
+                    : document.querySelector(`.subject-card[data-subject-id="${subjectId}"]`);
+                if (targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 60);
+
+            showToast(
+                topicId ? `Opened ${subjectName} topic in Spec Tracker` : `Opened ${subjectName} in Spec Tracker`,
+                '🎯'
+            );
+        }
+
+        // ==================== RENDER CHRISTMAS SCHEDULE ====================
+        function renderSchedule() {
+            const container = document.getElementById('scheduleWeeksContainer');
+            const filterSubject = document.getElementById('schedSubjectFilter').value;
+            container.innerHTML = '';
+
+            let totalCore = 0;
+            let doneCore = 0;
+            let totalFlex = 0;
+            let doneFlex = 0;
+
+            CHRISTMAS_SCHEDULE.forEach(week => {
+                const weekCard = document.createElement('section');
+                weekCard.className = 'space-y-3';
+
+                const weekHeader = document.createElement('div');
+                weekHeader.className = 'flex items-center justify-between px-1';
+                weekHeader.innerHTML = `
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">${week.weekLabel}</h3>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">6 Core Chunks (6h) + 1 Flex Slot (1h) per active day</span>
+                `;
+                weekCard.appendChild(weekHeader);
+
+                const daysGrid = document.createElement('div');
+                daysGrid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3.5';
+
+                week.days.forEach(day => {
+                    const dayCard = document.createElement('div');
+
+                    if (day.blocked) {
+                        dayCard.className = 'rounded-2xl border-2 border-amber-400/80 dark:border-amber-600/70 bg-gradient-to-br from-rose-900 via-red-900 to-slate-900 text-white p-4 flex flex-col justify-between shadow-md min-h-[340px]';
+                        dayCard.innerHTML = `
+                            <div class="flex items-center justify-between border-b border-white/15 pb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">${day.dayLabel}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950">OFF</span>
+                            </div>
+                            <div class="my-auto text-center space-y-2 py-6">
+                                <div class="text-3xl">🎄</div>
+                                <div class="text-sm font-extrabold tracking-wide text-amber-200 leading-snug">${day.blockTitle}</div>
+                                <p class="text-xs text-rose-100/80">${day.blockSubtitle}</p>
+                            </div>
+                            <div class="text-[11px] text-center text-amber-300/90 font-semibold border-t border-white/15 pt-2">
+                                0 Hours • Rest &amp; Recharge
+                            </div>
+                        `;
+                        daysGrid.appendChild(dayCard);
+                        return;
+                    }
+
+                    // Active study day (6 core chunks + 1 flex slot)
+                    totalCore += day.chunks.length;
+                    totalFlex += 1;
+
+                    let dayCoreCompleted = 0;
+                    day.chunks.forEach((_, idx) => {
+                        if (appState.scheduleDone[`${day.date}::${idx}`]) {
+                            doneCore++;
+                            dayCoreCompleted++;
+                        }
+                    });
+                    const flexKey = `${day.date}::flex`;
+                    const isFlexDone = !!appState.scheduleDone[flexKey];
+                    if (isFlexDone) doneFlex++;
+
+                    const totalHoursDoneToday = dayCoreCompleted + (isFlexDone ? 1 : 0);
+
+                    dayCard.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm flex flex-col overflow-hidden transition-colors';
+
+                    let chunksHtml = '';
+                    day.chunks.forEach((chunk, idx) => {
+                        const slotKey = `${day.date}::${idx}`;
+                        const checked = !!appState.scheduleDone[slotKey];
+                        const isDimmed = filterSubject !== 'ALL' && chunk.subject !== filterSubject;
+                        const styleClass = SUBJECT_STYLES[chunk.subject] || 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700';
+                        const pillClass = SUBJECT_PILL_COLORS[chunk.subject] || 'bg-slate-700 text-white';
+
+                        // Keep Latin and French strictly as their subject name with no subtopic (unless scheduled as a Week 3 Latin Past Paper)
+                        const isGenericBlock = (chunk.subject === 'Latin' || chunk.subject === 'French') && !chunk.isPastPaper;
+                        const topicDisplay = isGenericBlock
+                            ? `<div class="text-xs font-bold mt-1">${chunk.subject}</div>`
+                            : `<div class="text-[11px] font-medium mt-1 leading-snug opacity-95">${chunk.topic}</div>
+                               <div class="text-[10px] font-mono opacity-75 mt-0.5">[${chunk.code}]</div>`;
+
+                        const pastPaperRing = chunk.isPastPaper ? 'ring-1 ring-amber-400/80 dark:ring-amber-500/70' : '';
+
+                        chunksHtml += `
+                            <div onclick="jumpToSpecFromSlot('${chunk.subjectId}', '${escapeHtml(chunk.subject)}', ${chunk.topicId ? `'${chunk.topicId}'` : 'null'})"
+                                role="button" tabindex="0"
+                                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpToSpecFromSlot('${chunk.subjectId}','${escapeHtml(chunk.subject)}',${chunk.topicId ? `'${chunk.topicId}'` : 'null'});}"
+                                title="Click to view ${chunk.subject} in Spec Tracker"
+                                class="block p-2 rounded-xl border text-left cursor-pointer transition-all select-none ${styleClass} ${pastPaperRing} ${checked ? 'opacity-55 line-through' : ''} ${isDimmed ? 'opacity-25 scale-[0.98]' : 'hover:shadow-sm hover:ring-2 hover:ring-indigo-400/60'}">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] font-mono font-bold opacity-80">${chunk.time}</span>
+                                    <input type="checkbox" ${checked ? 'checked' : ''}
+                                        onclick="event.stopPropagation()"
+                                        onchange="toggleScheduleSlot('${slotKey}')"
+                                        class="w-3.5 h-3.5 rounded accent-indigo-600 cursor-pointer">
+                                </div>
+                                <div class="mt-1 flex items-center gap-1 flex-wrap">
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${pillClass}">${chunk.subject}</span>
+                                    ${chunk.isPastPaper ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-400 text-slate-950">PAPER</span>' : '<span class="text-[10px] font-bold opacity-75">1h</span>'}
+                                </div>
+                                ${topicDisplay}
+                            </div>
+                        `;
+
+                        // Insert 45-minute Lunch Break between the 3rd morning chunk (11:30–12:30) and 1st afternoon chunk (13:15–14:15)
+                        if (idx === 2) {
+                            chunksHtml += `
+                                <div class="px-2.5 py-1.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/60 flex items-center justify-between text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                                    <span>🍽️ 12:30–13:15 • Lunch Break</span>
+                                    <span class="font-mono opacity-75">45m</span>
+                                </div>
+                            `;
+                        }
+                    });
+
+                    const savedFlexText = appState.flexTexts[day.date] !== undefined ? appState.flexTexts[day.date] : day.defaultFlex;
+
+                    dayCard.innerHTML = `
+                        <div class="bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between">
+                            <span class="text-xs font-extrabold tracking-wide">${day.dayLabel}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${dayCoreCompleted === 6 ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-indigo-300 border border-slate-700'}">
+                                ${totalHoursDoneToday} / 7h
+                            </span>
+                        </div>
+                        <div class="p-2.5 space-y-2 flex-1">
+                            ${chunksHtml}
+
+                            <!-- Extra 1-Hour Editable Flex Slot -->
+                            <div class="p-2 rounded-xl border-2 border-dashed border-purple-300 dark:border-purple-800 bg-purple-50/70 dark:bg-purple-950/30 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono font-bold text-purple-800 dark:text-purple-300">17:00–18:00 • FLEX (1h)</span>
+                                    <input type="checkbox" ${isFlexDone ? 'checked' : ''} onchange="toggleScheduleSlot('${flexKey}')" title="Mark Flex Hour Complete" class="w-3.5 h-3.5 rounded accent-purple-600 cursor-pointer">
+                                </div>
+                                <input type="text" value="${escapeHtml(savedFlexText)}" oninput="updateFlexText('${day.date}', this.value)"
+                                    placeholder="Custom 1h Flex topic..."
+                                    class="w-full px-2 py-1 text-[11px] font-medium rounded-lg border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-purple-500 ${isFlexDone ? 'line-through opacity-60' : ''}">
+                            </div>
+                        </div>
+                    `;
+
+                    daysGrid.appendChild(dayCard);
+                });
+
+                weekCard.appendChild(daysGrid);
+                container.appendChild(weekCard);
+            });
+
+            document.getElementById('schedCoreStat').textContent = `${doneCore} / ${totalCore} hrs`;
+            document.getElementById('schedFlexStat').textContent = `${doneFlex} / ${totalFlex} hrs`;
+        }
+
+        function toggleScheduleSlot(slotKey) {
+            appState.scheduleDone[slotKey] = !appState.scheduleDone[slotKey];
+            saveState();
+            renderSchedule();
+        }
+
+        function updateFlexText(dateStr, value) {
+            appState.flexTexts[dateStr] = value;
+            saveState();
+        }
+
+        // ==================== POPULATE DROPDOWNS ====================
+        function populateSubjectDropdowns() {
+            const subjectFilter = document.getElementById('subjectFilter');
+            const analyticsFilter = document.getElementById('analyticsSubjectFilter');
+            SPEC_DATA.forEach(sub => {
+                const opt1 = document.createElement('option');
+                opt1.value = sub.id;
+                opt1.textContent = `${sub.priority}. ${sub.name} (${sub.examBoard})`;
+                subjectFilter.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = sub.id;
+                opt2.textContent = `${sub.priority}. ${sub.name}`;
+                analyticsFilter.appendChild(opt2);
+            });
+        }
+
+        // ==================== RENDER GRANULAR TRACKER ====================
+        function renderTracker() {
+            const container = document.getElementById('subjectsContainer');
+            container.innerHTML = '';
+
+            SPEC_DATA.forEach(sub => {
+                const subCard = document.createElement('div');
+                subCard.className = 'subject-card bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors';
+                subCard.dataset.subjectId = sub.id;
+
+                const header = document.createElement('div');
+                header.className = 'bg-slate-100 dark:bg-slate-800/80 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-2';
+                header.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white dark:bg-indigo-600">Priority #${sub.priority}</span>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">${sub.name}</h3>
+                            <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-800">${sub.examBoard}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><strong>Scope:</strong> ${sub.allowedScope}</p>
+                    </div>
+                    <div class="text-xs font-bold text-slate-700 dark:text-slate-200" id="sub-progress-${sub.id}">0 / 0 Green</div>
+                `;
+                subCard.appendChild(header);
+
+                const topicsWrapper = document.createElement('div');
+                topicsWrapper.className = 'divide-y divide-slate-200 dark:divide-slate-800';
+
+                sub.topics.forEach(topic => {
+                    const topicSection = document.createElement('div');
+                    topicSection.className = 'topic-block';
+                    topicSection.id = `topic-block-${topic.id}`;
+
+                    const topicHeader = document.createElement('button');
+                    topicHeader.type = 'button';
+                    topicHeader.className = 'w-full text-left px-5 py-3.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center justify-between gap-3 transition';
+                    topicHeader.onclick = () => toggleAccordion(topic.id);
+                    topicHeader.innerHTML = `
+                        <div>
+                            <span class="text-[11px] uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400 block">${topic.section}</span>
+                            <span class="text-sm font-bold text-slate-800 dark:text-slate-100">${topic.title}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">${topic.subtopics.length} spec items</span>
+                            <span id="chevron-${topic.id}" class="text-slate-400 text-xs transform transition-transform">▼</span>
+                        </div>
+                    `;
+                    topicSection.appendChild(topicHeader);
+
+                    const subList = document.createElement('div');
+                    subList.id = `acc-${topic.id}`;
+                    subList.className = 'accordion-content px-5 pb-4 pt-2 space-y-2.5 bg-slate-50/60 dark:bg-slate-950/40';
+
+                    topic.subtopics.forEach(st => {
+                        const key = getItemKey(sub.id, topic.id, st.code);
+                        const state = getItemState(key);
+
+                        const row = document.createElement('div');
+                        row.className = `subtopic-row p-3.5 rounded-xl border transition-all ${getRowBorderClass(state.rag)}`;
+                        row.dataset.key = key;
+                        row.dataset.subjectId = sub.id;
+                        row.dataset.searchText = `${sub.name} ${topic.section} ${topic.title} ${st.code} ${st.name} ${st.details}`.toLowerCase();
+
+                        row.innerHTML = `
+                            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+                                <div class="space-y-1 flex-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">${st.code}</span>
+                                        <h4 class="text-sm font-bold text-slate-900 dark:text-white">${st.name}</h4>
+                                    </div>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${st.details}</p>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 shrink-0 pt-1 lg:pt-0">
+                                    <button type="button" onclick="toggleStar('${key}')" id="star-${cssSafe(key)}" title="Star spec item"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${state.starred ? 'bg-amber-400 text-white border-amber-500' : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700 hover:text-amber-500'}">
+                                        ★
+                                    </button>
+                                    <button type="button" onclick="setRag('${key}', 'RED')" id="btn-red-${cssSafe(key)}"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 transition ${state.rag === 'RED' ? 'btn-red-active' : ''}">
+                                        Red
+                                    </button>
+                                    <button type="button" onclick="setRag('${key}', 'AMBER')" id="btn-amber-${cssSafe(key)}"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 transition ${state.rag === 'AMBER' ? 'btn-amber-active' : ''}">
+                                        Amber
+                                    </button>
+                                    <button type="button" onclick="setRag('${key}', 'GREEN')" id="btn-green-${cssSafe(key)}"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 transition ${state.rag === 'GREEN' ? 'btn-green-active' : ''}">
+                                        Green
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mt-2.5">
+                                <input type="text" value="${escapeHtml(state.note || '')}" oninput="updateNote('${key}', this.value)"
+                                    placeholder="Add revision notes, formulas, quotes or weak spots..."
+                                    class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            </div>
+                        `;
+                        subList.appendChild(row);
+                    });
+
+                    topicSection.appendChild(subList);
+                    topicsWrapper.appendChild(topicSection);
+                });
+
+                subCard.appendChild(topicsWrapper);
+                container.appendChild(subCard);
+            });
+
+            updateStats();
+            applyFilters();
+        }
+
+        function cssSafe(str) {
+            return str.replace(/[^a-zA-Z0-9_-]/g, '_');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function getRowBorderClass(rag) {
+            if (rag === 'RED') return 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-300 dark:border-rose-800';
+            if (rag === 'AMBER') return 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800';
+            if (rag === 'GREEN') return 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800';
+            return 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800';
+        }
+
+        // ==================== ITEM ACTIONS ====================
+        function setRag(key, status) {
+            const state = getItemState(key);
+            state.rag = (state.rag === status) ? 'NONE' : status;
+            saveState();
+
+            const safe = cssSafe(key);
+            const row = document.querySelector(`.subtopic-row[data-key="${CSS.escape(key)}"]`);
+            if (row) {
+                row.className = `subtopic-row p-3.5 rounded-xl border transition-all ${getRowBorderClass(state.rag)}`;
+            }
+            const btnR = document.getElementById(`btn-red-${safe}`);
+            const btnA = document.getElementById(`btn-amber-${safe}`);
+            const btnG = document.getElementById(`btn-green-${safe}`);
+            if (btnR) btnR.classList.toggle('btn-red-active', state.rag === 'RED');
+            if (btnA) btnA.classList.toggle('btn-amber-active', state.rag === 'AMBER');
+            if (btnG) btnG.classList.toggle('btn-green-active', state.rag === 'GREEN');
+
+            updateStats();
+            applyFilters();
+        }
+
+        function toggleStar(key) {
+            const state = getItemState(key);
+            state.starred = !state.starred;
+            saveState();
+
+            const starBtn = document.getElementById(`star-${cssSafe(key)}`);
+            if (starBtn) {
+                starBtn.className = `px-2.5 py-1 rounded-lg text-xs font-bold border transition ${state.starred ? 'bg-amber-400 text-white border-amber-500' : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700 hover:text-amber-500'}`;
+            }
+            applyFilters();
+        }
+
+        function updateNote(key, val) {
+            const state = getItemState(key);
+            state.note = val;
+            saveState();
+        }
+
+        // ==================== ACCORDIONS ====================
+        function toggleAccordion(topicId) {
+            const el = document.getElementById(`acc-${topicId}`);
+            const chev = document.getElementById(`chevron-${topicId}`);
+            if (!el) return;
+            const isHidden = el.classList.contains('hidden');
+            el.classList.toggle('hidden', !isHidden);
+            if (chev) chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-90deg)';
+        }
+
+        function toggleAllAccordions(expand) {
+            document.querySelectorAll('.accordion-content').forEach(el => {
+                el.classList.toggle('hidden', !expand);
+            });
+            document.querySelectorAll('[id^="chevron-"]').forEach(chev => {
+                chev.style.transform = expand ? 'rotate(0deg)' : 'rotate(-90deg)';
+            });
+        }
+
+        // ==================== FILTERING ====================
+        function toggleMultiFilter(tag) {
+            if (activeMultiFilters.has(tag)) {
+                activeMultiFilters.delete(tag);
+            } else {
+                activeMultiFilters.add(tag);
+            }
+            syncFilterButtonsUI();
+            applyFilters();
+        }
+
+        function applyPresetSet(tags) {
+            activeMultiFilters = new Set(tags);
+            syncFilterButtonsUI();
+            applyFilters();
+        }
+
+        function clearAllFilters() {
+            activeMultiFilters.clear();
+            document.getElementById('searchInput').value = '';
+            document.getElementById('subjectFilter').value = 'ALL';
+            syncFilterButtonsUI();
+            applyFilters();
+        }
+
+        function syncFilterButtonsUI() {
+            ['GREEN', 'AMBER', 'RED', 'NONE', 'STARRED'].forEach(tag => {
+                const btn = document.getElementById(`filter-${tag}`);
+                if (!btn) return;
+                if (activeMultiFilters.has(tag)) {
+                    btn.className = 'px-2.5 py-1 rounded-lg font-semibold border bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg font-medium border bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700';
+                }
+            });
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const selectedSub = document.getElementById('subjectFilter').value;
+
+            document.querySelectorAll('.subject-card').forEach(subCard => {
+                const subId = subCard.dataset.subjectId;
+                if (selectedSub !== 'ALL' && subId !== selectedSub) {
+                    subCard.classList.add('hidden');
+                    return;
+                }
+
+                let visibleInSub = 0;
+                subCard.querySelectorAll('.topic-block').forEach(topicBlock => {
+                    let visibleInTopic = 0;
+                    topicBlock.querySelectorAll('.subtopic-row').forEach(row => {
+                        const key = row.dataset.key;
+                        const state = getItemState(key);
+                        const noteText = (state.note || '').toLowerCase();
+                        const matchesSearch = !query || row.dataset.searchText.includes(query) || noteText.includes(query);
+
+                        let matchesTag = true;
+                        if (activeMultiFilters.size > 0) {
+                            const ragMatch = activeMultiFilters.has(state.rag);
+                            const starMatch = activeMultiFilters.has('STARRED') && state.starred;
+                            matchesTag = ragMatch || starMatch;
+                        }
+
+                        if (matchesSearch && matchesTag) {
+                            row.classList.remove('hidden');
+                            visibleInTopic++;
+                            visibleInSub++;
+                        } else {
+                            row.classList.add('hidden');
+                        }
+                    });
+                    topicBlock.classList.toggle('hidden', visibleInTopic === 0);
+                });
+
+                subCard.classList.toggle('hidden', visibleInSub === 0);
+                if (highlightedSubjectId && subId === highlightedSubjectId) {
+                    subCard.classList.add('ring-2', 'ring-indigo-500');
+                } else {
+                    subCard.classList.remove('ring-2', 'ring-indigo-500');
+                }
+            });
+
+            document.querySelectorAll('.topic-block').forEach(tBlock => {
+                if (highlightedTopicId && tBlock.id === `topic-block-${highlightedTopicId}`) {
+                    tBlock.classList.add('bg-indigo-50/40', 'dark:bg-indigo-950/20');
+                } else {
+                    tBlock.classList.remove('bg-indigo-50/40', 'dark:bg-indigo-950/20');
+                }
+            });
+        }
+
+        // ==================== STATS & PROGRESS ====================
+        function computeCounts() {
+            let total = 0, green = 0, amber = 0, red = 0, none = 0;
+            const bySubject = {};
+
+            SPEC_DATA.forEach(sub => {
+                let sTotal = 0, sGreen = 0, sAmber = 0, sRed = 0, sNone = 0;
+                sub.topics.forEach(t => {
+                    t.subtopics.forEach(st => {
+                        const key = getItemKey(sub.id, t.id, st.code);
+                        const rag = getItemState(key).rag;
+                        total++; sTotal++;
+                        if (rag === 'GREEN') { green++; sGreen++; }
+                        else if (rag === 'AMBER') { amber++; sAmber++; }
+                        else if (rag === 'RED') { red++; sRed++; }
+                        else { none++; sNone++; }
+                    });
+                });
+                bySubject[sub.id] = { total: sTotal, green: sGreen, amber: sAmber, red: sRed, none: sNone };
+            });
+
+            return { total, green, amber, red, none, bySubject };
+        }
+
+        function updateStats() {
+            const { total, green, amber, red, none, bySubject } = computeCounts();
+            const pct = (n) => total ? Math.round((n / total) * 100) : 0;
+
+            document.getElementById('overall-stats-text').textContent = `${green} / ${total} spec items mastered`;
+            document.getElementById('stat-green').textContent = `Green: ${green} (${pct(green)}%)`;
+            document.getElementById('stat-amber').textContent = `Amber: ${amber} (${pct(amber)}%)`;
+            document.getElementById('stat-red').textContent = `Red: ${red} (${pct(red)}%)`;
+            document.getElementById('stat-unrated').textContent = `Unrated: ${none} (${pct(none)}%)`;
+
+            document.getElementById('bar-green').style.width = `${total ? (green / total) * 100 : 0}%`;
+            document.getElementById('bar-amber').style.width = `${total ? (amber / total) * 100 : 0}%`;
+            document.getElementById('bar-red').style.width = `${total ? (red / total) * 100 : 0}%`;
+
+            SPEC_DATA.forEach(sub => {
+                const el = document.getElementById(`sub-progress-${sub.id}`);
+                const s = bySubject[sub.id];
+                if (el && s) {
+                    const sPct = s.total ? Math.round((s.green / s.total) * 100) : 0;
+                    el.textContent = `${s.green} / ${s.total} Green (${sPct}%)`;
+                }
+            });
+        }
+
+        // ==================== ANALYTICS / SNAPSHOTS ====================
+        function recordSnapshot() {
+            const today = new Date().toISOString().slice(0, 10);
+            const { bySubject } = computeCounts();
+            const existingIdx = appState.snapshots.findIndex(s => s.date === today);
+            const snap = { date: today, bySubject };
+
+            if (existingIdx >= 0) {
+                appState.snapshots[existingIdx] = snap;
+            } else {
+                appState.snapshots.push(snap);
+            }
+            appState.snapshots.sort((a, b) => a.date.localeCompare(b.date));
+            saveState();
+            renderAnalytics();
+            showToast(`Snapshot recorded for ${today}!`, '📸');
+        }
+
+        function clearAnalyticsFilters() {
+            document.getElementById('analyticsSubjectFilter').value = 'ALL';
+            document.getElementById('analyticsStartDate').value = '';
+            document.getElementById('analyticsEndDate').value = '';
+            renderAnalytics();
+        }
+
+        function renderAnalytics() {
+            const subFilter = document.getElementById('analyticsSubjectFilter').value;
+            const startDate = document.getElementById('analyticsStartDate').value;
+            const endDate = document.getElementById('analyticsEndDate').value;
+
+            const { bySubject } = computeCounts();
+            const grid = document.getElementById('subjectSummaryGrid');
+            grid.innerHTML = '';
+            SPEC_DATA.forEach(sub => {
+                const s = bySubject[sub.id];
+                const gPct = s.total ? Math.round((s.green / s.total) * 100) : 0;
+                const aPct = s.total ? Math.round((s.amber / s.total) * 100) : 0;
+                const rPct = s.total ? Math.round((s.red / s.total) * 100) : 0;
+
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-sm text-slate-900 dark:text-white">${sub.priority}. ${sub.name}</span>
+                        <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${gPct}% Mastered</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex">
+                        <div class="bg-emerald-500 h-full" style="width: ${gPct}%"></div>
+                        <div class="bg-amber-400 h-full" style="width: ${aPct}%"></div>
+                        <div class="bg-rose-500 h-full" style="width: ${rPct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                        <span>G: ${s.green}</span>
+                        <span>A: ${s.amber}</span>
+                        <span>R: ${s.red}</span>
+                        <span>Items: ${s.total}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const filtered = appState.snapshots.filter(snap => {
+                if (startDate && snap.date < startDate) return false;
+                if (endDate && snap.date > endDate) return false;
+                return true;
+            });
+
+            const content = document.getElementById('analyticsContent');
+            if (!filtered.length) {
+                content.innerHTML = `
+                    <div class="p-8 text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-500 dark:text-slate-400">
+                        No snapshots recorded for the selected range yet. Click <strong>"📸 Record Today's Snapshot"</strong> above to log your current revision standing.
+                    </div>
+                `;
+                return;
+            }
+
+            let rowsHtml = '';
+            filtered.forEach(snap => {
+                let total = 0, green = 0, amber = 0, red = 0, none = 0;
+                Object.entries(snap.bySubject).forEach(([sId, counts]) => {
+                    if (subFilter !== 'ALL' && sId !== subFilter) return;
+                    total += counts.total;
+                    green += counts.green;
+                    amber += counts.amber;
+                    red += counts.red;
+                    none += counts.none;
+                });
+                const gPct = total ? Math.round((green / total) * 100) : 0;
+                const aPct = total ? Math.round((amber / total) * 100) : 0;
+                const rPct = total ? Math.round((red / total) * 100) : 0;
+
+                rowsHtml += `
+                    <tr class="border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="py-2.5 px-3 font-mono font-semibold text-slate-800 dark:text-slate-200">${snap.date}</td>
+                        <td class="py-2.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">${green} (${gPct}%)</td>
+                        <td class="py-2.5 px-3 font-semibold text-amber-600 dark:text-amber-400">${amber} (${aPct}%)</td>
+                        <td class="py-2.5 px-3 font-semibold text-rose-600 dark:text-rose-400">${red} (${rPct}%)</td>
+                        <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">${none}</td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-700 dark:text-slate-300">${total}</td>
+                    </tr>
+                `;
+            });
+
+            content.innerHTML = `
+                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase font-bold">
+                            <tr>
+                                <th class="py-2.5 px-3">Date</th>
+                                <th class="py-2.5 px-3">Green</th>
+                                <th class="py-2.5 px-3">Amber</th>
+                                <th class="py-2.5 px-3">Red</th>
+                                <th class="py-2.5 px-3">Unrated</th>
+                                <th class="py-2.5 px-3">Total Spec Items</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // ==================== COPY FULL CODE & DATA EXPORT/IMPORT ====================
+        function copyFullAppCode() {
+            try {
+                const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const textarea = document.createElement('textarea');
+                textarea.value = fullHtml;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                textarea.setSelectionRange(0, textarea.value.length);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                if (ok) {
+                    const icon = document.getElementById('copyAppCodeIcon');
+                    const text = document.getElementById('copyAppCodeText');
+                    if (icon) icon.textContent = '✅';
+                    if (text) text.textContent = 'Copied!';
+                    setTimeout(() => {
+                        if (icon) icon.textContent = '📋';
+                        if (text) text.textContent = 'Copy Code';
+                    }, 2200);
+                    showToast('Full HTML code copied to clipboard!', '📋');
+                } else {
+                    showToast('Select all (Ctrl+A / Cmd+A) in the right editor to copy.', 'ℹ️');
+                }
+            } catch (err) {
+                console.error('Copy failed:', err);
+                showToast('Select all (Ctrl+A / Cmd+A) in the right editor to copy.', 'ℹ️');
+            }
+        }
+
+        function exportData() {
+            try {
+                const dataStr = JSON.stringify(appState, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `abingdon-gcse-revision-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('JSON backup downloaded!', '💾');
+            } catch (e) {
+                console.error('Export failed:', e);
+                showToast('Failed to export JSON backup.', '⚠️');
+            }
+        }
+
+        function importData(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && typeof imported === 'object') {
+                        appState.items = imported.items || {};
+                        appState.scheduleDone = imported.scheduleDone || {};
+                        appState.flexTexts = imported.flexTexts || {};
+                        appState.snapshots = imported.snapshots || [];
+                        if (typeof imported.darkMode === 'boolean') {
+                            appState.darkMode = imported.darkMode;
+                            applyDarkModeClass();
+                        }
+                        saveState();
+                        renderSchedule();
+                        renderTracker();
+                        renderAnalytics();
+                        showToast('Backup restored successfully!', '📂');
+                    } else {
+                        showToast('Invalid backup file format.', '⚠️');
+                    }
+                } catch (err) {
+                    console.error('Import error:', err);
+                    showToast('Error reading JSON backup file.', '⚠️');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            populateSubjectDropdowns();
+            renderSchedule();
+            renderTracker();
+            renderAnalytics();
+        });
+    </script>
+</body>
+</html>
